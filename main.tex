@@ -1,0 +1,290 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1.75in]{geometry}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{amssymb}
+
+\usepackage{listings}
+\usepackage{color}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{frame=tb,
+  language=C++,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3
+}
+\usepackage[sfdefault]{atkinson} %% Option 'sfdefault' if the base font of the document is to be sans serif.
+\usepackage[T1]{fontenc}
+\usepackage{svg}
+\usepackage{sectsty}
+\sectionfont{\bfseries\Large\raggedright}
+
+\addtolength{\hoffset}{-2.25cm}
+\addtolength{\textwidth}{4.5cm}
+\addtolength{\voffset}{-2.5cm}
+\addtolength{\textheight}{5cm}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{15pt}
+
+\newcommand\T{\rule{0pt}{2.6ex}} % insert \T to add upwards vertical space
+\newcommand\B{\rule[-1.2ex]{0pt}{0pt}} % insert \B to add downwards vertical space
+
+\setlength{\parindent}{0in}
+\pagestyle{empty}
+
+
+\begin{document}
+
+\thispagestyle{empty}
+
+{\scshape Émile Greer, 100914184} \hfill {Assignment 3 \scshape \large} \hfill {\scshape COMP 3004 - Winter 2023}
+ 
+\smallskip
+\hrule
+\bigskip
+
+\section*{Use Cases}
+\subsection*{Use Case: Taking the elevator (simple allocation strategy)}
+\underline{Primary actor(s):} 1 passenger at floor 1 going up to
+floor 5, 1 passenger at floor 5 going down to floor 1, and 1 passenger at floor 3 going up
+to floor 5 \\
+\underline{Preconditions:} Elevator control system is implementing the simple allocation strategy \\
+\underline{Postconditions:} All passengers have arrived at their destination floors. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] Passenger arrives at floor 1 and presses 'Up' Button. Button lights up.
+    \item[2.] ECS chooses idle car (car 1), and instructs the car to go to floor 1.
+    \item[3.] Car 1 is already at floor 1. Ding! Button light turns off. Doors open, passenger enters, doors close.
+    \item[6.] Passenger in car 1 presses button '3'. Button lights up.
+    \item[3.] Car 1 displays floor update: arrived at floor 2.
+    \item[4.] Second passenger arrives at floor 1 and presses 'Up' button. Button lights up.
+    \item[5.] ECS chooses idle car (car 2), and instructs the car to go to floor 1.
+    \item[3.] Car 2 is already at floor 1. Ding! Button light turns off. Doors open, passenger enters, doors close.
+    \item[3.] Car 1 displays floor update: arrived at floor 3. Ding! Button light turns off. Doors open, passenger exits, doors close.
+    \item[4.] Third passenger arrives at floor 5, presses 'Down' button. Button light turns on.
+    \item[2.] ECS chooses idle car (car 1), and instructs the car to go to floor 5.
+    \item[6.] Passenger in car 2 presses button '5'. Button lights up.
+    \item[3.] Car 1 displays floor update: arrived at floor 2.
+    \item[3.] Car 2 displays floor update: arrived at floor 2.
+    \item[3.] Car 1 displays floor update: arrived at floor 3.
+    \item[3.] Car 2 displays floor update: arrived at floor 3.
+    \item[3.] Car 1 displays floor update: arrived at floor 4.
+    \item[3.] Car 2 displays floor update: arrived at floor 4.
+    \item[3.] Car 1 displays floor update: arrived at floor 5. Ding! Button light turns off. Doors open, passenger enters, doors close.
+    \item[3.] Car 2 displays floor update: arrived at floor 5. Ding! Button light turns off. Doors open, passenger exits, doors close.
+    \item[6.] Passenger in car 1 presses button '1'.
+    \item[3.] Car 1 displays floor update: arrived at floor 4.
+    \item[3.] Car 1 displays floor update: arrived at floor 3.
+    \item[3.] Car 1 displays floor update: arrived at floor 2.
+    \item[3.] Car 1 displays floor update: arrived at floor 1. Ding! Button light turns off. Doors open, passenger exits, doors close.
+\end{enumerate}
+
+\subsection*{Use Case: Taking the elevator (library allocation strategy)}
+\underline{Primary actor(s):} 1 passenger at floor 1 going up to
+floor 5, 1 passenger at floor 5 going down to floor 1, and 1 passenger at floor 3 going up
+to floor 5 \\
+\underline{Preconditions:} Elevator control system is implementing the library allocation strategy (car 1 cannot access floors > 3). \\
+\underline{Postconditions:} All passengers have arrived at their destination floors. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] Passenger arrives at floor 1 and presses 'Up' Button. Button lights up.
+    \item[2.] ECS chooses idle car (car 1), and instructs the car to go to floor 1.
+    \item[3.] Car 1 is already at floor 1. Ding! Button light turns off. Doors open, passenger enters, doors close.
+    \item[6.] Passenger in car 1 presses button '3'. Button lights up.
+    \item[3.] Car 1 displays floor update: arrived at floor 2.
+    \item[4.] Second passenger arrives at floor 1 and presses 'Up' button. Button lights up.
+    \item[5.] ECS chooses idle car (car 2), and instructs the car to go to floor 1.
+    \item[3.] Car 2 is already at floor 1. Ding! Button light turns off. Doors open, passenger enters, doors close.
+    \item[3.] Car 1 displays floor update: arrived at floor 3. Ding! Button light turns off. Doors open, passenger exits, doors close.
+    \item[4.] Third passenger arrives at floor 5, presses 'Down' button. Button light turns on.
+    \item[2.] ECS cannot find idle car (car 1 cannot acces floors > 3). Checks for idle car in 5 second intervals.
+    \item[6.] Passenger in car 2 presses button '5'. Button lights up.
+    \item[3.] Car 2 displays floor update: arrived at floor 2.
+    \item[3.] Car 2 displays floor update: arrived at floor 3.
+    \item[3.] Car 2 displays floor update: arrived at floor 4.
+    \item[3.] Car 2 displays floor update: arrived at floor 5. Ding! Button light turns off. Doors open, passenger exits, doors close.
+    \item[2.] ECS chooses idle car (car 2), and instructs the car to go to floor 1.
+    \item[3.] Car 2 is already at floor 5. Ding! Button light turns off. Doors open, passenger enters, doors close.
+    \item[6.] Passenger in car 2 presses button '1'.
+    \item[3.] Car 2 displays floor update: arrived at floor 4.
+    \item[3.] Car 2 displays floor update: arrived at floor 3.
+    \item[3.] Car 2 displays floor update: arrived at floor 2.
+    \item[3.] Car 2 displays floor update: arrived at floor 1. Ding! Button light turns off. Doors open, passenger exits, doors close.
+\end{enumerate}
+
+\subsection*{Use Case: Help}
+\underline{Primary actor(s):} Elevator control system, passengers. \\
+\underline{Preconditions:} Passenger is in elevator. \\
+\underline{Postconditions:} Passenger speaks with emergency personel thru elevator audio system. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] Passenger presses the help button.
+    \item[2.] ECS attempts to call the building safety office.
+    \item[3.] After 5 seconds, the building safety office does not answer. ECS places call to 911.
+    \item[4.] 911 dispatch answers the call. ECS connects call to the elevators audio system.
+    \item[5.] Passenger is able to speak to the 911 dispatch personel.
+\end{enumerate}
+
+\subsection*{Use Case: Obstacle}
+\underline{Primary actor(s):} Elevator control system. \\
+\underline{Preconditions:} Elevator doors are open. \\
+\underline{Postconditions:} Obstacle warning message is played or doors are closed. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] After the 10 second waiting period, the elevator closes its doors.
+    \item[2.] The light sensor is triggered, and sends a signal to the elevator to indicate that an obstruction has been detected.
+    \item[3.] The elevator opens its doors.
+    \item[4.] Steps 1, 2, 3 are repeated until the doors close or until a certain number of attempts have been made, in which case the ECS instructs the elevator to play an obstacle detected message.
+\end{enumerate}
+
+\subsection*{Use Case: Fire}
+\underline{Primary actor(s):} Elevator control system, passengers. \\
+\underline{Preconditions:} Fire is detected in the building. \\
+\underline{Postconditions:} All elevators are on safe floor, all passengers have disembarked. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] Building sends ECS a fire signal.
+    \item[2.] For all cars, ECS instructs elevators to move to a safe floor, and to display and sound out a fire alarm message.
+    \item[3.] For each car, once it arrives at the designated safe floor, the ECS instructs it to display and sound out a message informing passengers to exit the elevator.
+\end{enumerate}
+
+\subsection*{Use Case: Overload}
+\underline{Primary actor(s):} Elevator control system. \\
+\underline{Preconditions:} Elevator doors are open. \\
+\underline{Postconditions:} Overload warning message is played or doors are closed. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] After the 8 second waiting period, the elevator closes its doors.
+    \item[2.] The weight sensor is triggered, and sends a signal to the elevator to indicate that the elevator is overloaded.
+    \item[3.] The elevator opens its doors.
+    \item[4.] Steps 1, 2, 3 are repeated until the doors close or until a certain number of attempts have been made, in which case the ECS instructs the elevator to play an elevator overload message.
+\end{enumerate}
+
+\subsection*{Use Case: Power outage}
+\underline{Primary actor(s):} Elevator control system, passengers. \\
+\underline{Preconditions:} Power outage is detected in the building. \\
+\underline{Postconditions:} All elevators are on safe floor, all passengers have disembarked. \\
+\underline{Main success scenario:}
+\begin{enumerate}
+    \item[1.] Building sends ECS a power outage signal.
+    \item[2.] For all cars, ECS instructs elevators to move to a safe floor, and to display and sound out a power outage message.
+    \item[3.] For each car, once it arrives at the designated safe floor, the ECS instructs it to display and sound out a message informing passengers to exit the elevator.
+\end{enumerate}
+
+
+\newpage
+\section*{Design Documentation}
+\begin{figure}[htbp]
+  \centering
+  \textbf{Class diagram} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.8]{UML.svg}
+\end{figure}
+
+\newpage
+\begin{figure}[htbp]
+  \centering
+  \textbf{Ui class diagram} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.8]{Ui UML.svg}
+\end{figure}
+
+\newpage
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - basic use case} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Basic.svg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - basic use case cont.} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Basic continued.svg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - help use case} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Help.svg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - obstacle use case} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Door Obstacle.svg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - fire use case} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Fire.svg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - overload use case} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Overload.svg}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \textbf{Sequence diagram - power out use case} \\
+  \bigskip
+  \includesvg[pretex=\scriptsize, scale=0.9]{Sequence Diagram - Power Out.svg}
+\end{figure}
+
+%\newpage
+%\subsection*{Textual Explanation}
+%I am choosing the mediator design pattern, where the ECS is the mediator between all other objects except passengers, as they must necessarily interact with buttons and elevators directly. We are designing an elevator simulator which must accomodate for multiple types of allocation strategies. As these strategies are currently unknown, I decided that it would be best for the ECS to have control of as many things as possible. This allows for a wider range of allocation strategies to be easily incorporated into the simulation. For example, an allocation strategy might determine that an elevator should stop what it is currently doing and be assigned a new task. An elevator centered model might make this allocation strategy more difficult to execute. The allocation strategies themselves are also managed by the ECS, which is why they are not visible in the sequence diagrams (I considered it to be implementation details).
+
+
+\clearpage
+\section*{Traceability Matrix}
+
+\begin{center}
+\begin{longtable}{| p{0.5cm} | p{2.5cm} | p{2cm} | p{2.05cm} | p{1.7cm} | p{6cm} |} \hline
+  \multicolumn{6}{|c|}{Traceability Matrix} \\ \hline
+  ID & Requirements & Use Case & Implement & Test & Description \\ \hline
+  1 & Building has M elevators & None & Ui::Dialog, ECS & All & A building is serviced by M elevators. \\ \hline
+  2 & Floor up/down buttons & None & Floor & Basic & On each of the N floors is a pair of buttons marked "up" and "down". \\ \hline
+  3 & Up/down buttons light up & Basic & Car & Basic & When a button is pressed it illuminates, and remains illuminated, until an elevator arrives to transport the customers who, at this floor, have requested an elevator going in a certain direction. \\ \hline
+  4 & Bell rings when doors open/close & Basic & Car & Basic & When the elevator arrives, it rings a bell, opens its doors, rings the bell again, closes its doors. \\ \hline
+  5 & Doors open 10 seconds & Basic & Car, QTimer & Basic & The elevator and floor doors open for a fixed time (10 seconds) allowing people to exit or board, closes its doors and proceeds to another floor. \\ \hline
+  6 & Elevator floor buttons & None & Dialog, Car & Basic & Once on-board passengers select one or more destination floors using a panel of buttons; there is one button for every floor. \\ \hline
+  7 & Elevator displays current floor & None & Car & Basic & The elevator has a display which shows passengers the current floor of the elevator. \\ \hline
+  8 & Elevator open/close buttons & None & Car, QTimer:: & Obstacle & There is also a pair of buttons on the elevator control panel marked “open door” and “close door”. These buttons can be used by a passenger to override the default timing of the doors. The door will remain open beyond its default period if the “open door” button is held depressed; the doors can be closed prematurely by pressing the “door close” button. \\ \hline
+  9 & Elevator help button & Help & ECS, Car & Help & Inside the elevator there is also a help button linked to building safety service. The control system receives a “Help” alarm signal from an elevator indicating that the “Help” button has been pressed. In that case, the passenger is connected to building safety service through a voice connection. If there is no response from building safety within 5 seconds or if there is no response from a passenger a 911 emergency call is placed. \\ \hline
+  10 & Elevator floor sensor & None & Car & Basic & Each elevator has a sensor that notifies it when it arrives at a floor. The elevator control system should ensure that the group of elevators services all (floor and on-board) requests expeditiously. \\ \hline
+  11 & Elevator display/audio & All & Car & All & Each elevator has a display and an audio system. The display shows the current floor number and warning messages that are synced with audio warnings. \\ \hline
+  12 & Light sensor in elevator doors & Obstacle & Car & Obstacle & If the light sensor is interrupted when the door is closing, the control system stops the door from closing and opens it. If this occurs repeatedly over a short period of time, a warning is sounded over the audio system and a text message is displayed. \\ \hline
+  13 & Fire plan & Fire & ECS & Fire & The control system receives a “Fire” alarm signal from the building and commands all elevators to move to a safe floor. Similarly, a “Fire” alarm signal from the elevator itself will cause that elevator to go to a safe floor. In both cases an audio and text message are presented to passengers informing them of an emergency and asking them to disembark once the safe floor is reached. \\ \hline
+  14 & Elevator load sensor & Overload & Car & Overload & The control system receives an “Overload” alarm signal from an elevator if the sensors indicate that the passenger or cargo load exceeds the carrying capacity. In that case, the elevator does not move and an audio and a text messages are presented to passengers asking for the load to be reduced before attempting to move again. \\ \hline
+  15 & Power outage plan & Power Out & ECS & Power out & The control system receives a “Power Out” alarm signal. In that case, an audio and a text messages are presented to passengers informing them of the power outage. Each elevator is then moved to a safe floor and passengers are asked to disembark via audio and text messages. The battery backup power is sufficient to do all of this. \\ \hline
+\end{longtable}
+\end{center}
+
+
+\end{document}
