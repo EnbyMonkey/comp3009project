@@ -1,5 +1,9 @@
+% compile with 'pdflatex main.tex'
+
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage[margin=1.75in]{geometry}
 
 \newcommand\T{\rule{0pt}{2.6ex}} % insert \T to add upwards vertical space
 \newcommand\B{\rule[-1.2ex]{0pt}{0pt}} % insert \B to add downwards vertical space
@@ -16,11 +20,37 @@
 
 \section{Overview}
 \subsection{Motivation}
+Our motivation for this project is to learn about shading in detail, as well as become familiar with the core features of OpenGL.
 
 \subsection{Objectives}
+Our goal is to create software which demonstrates shading of a complex 3D object, and which can be viewed from any angle.
 
 \section{Project Description}
 \subsection{Description}
+Our scene will consist of a single 3D object which will be floating inside of an opaque box. The camera and light source will be inside the box.
+The object:
+\begin{itemize}
+    \item will be composed of simpler objects;
+    \item will be static (not animated);
+    \item will have unique texture
+\end{itemize}
+The camera:
+\begin{itemize}
+    \item will be centered on the object;
+    \item can rotate around the object in any direction;
+    \item (optionally) can zoom in/out on the object.
+\end{itemize}
+The lighting:
+\begin{itemize}
+    \item will be from a single source;
+    \item will be focused on the object;
+    \item can be rotated around the object in any direction;
+\end{itemize}
+The complexity of the shadow will result primarily from the shape of the object itself, as it will create shadow on itself as well as on the surrounding surface. Allowing the
+light source to move will also allow us to demonstrate different types of shadowing.
+
+% 3d model of a (complex) object (made up of many simpler 3d objects) floating in a box type surface thing. The object generates shadow on itself and on the interior box surface. The light source is 'spotlight' which can moved around to generate shadow from different angles. the camera can move in any direction but remains centered on the object (spherical movement around object)
+
 
 
 % an example of including a .svg file
@@ -30,16 +60,28 @@
 %  \bigskip
 %  \includesvg[pretex=\scriptsize, scale=0.8]{UML.svg}
 %\end{figure}
-
+    
 \subsection{Features}
+Our project will include the following features: shadow mapping, shaders, camera movement, lighting, including changes in direction of
+light source texture mapping, and rendering.
+% texture mapping, lighting (dynamic lighting), camera movement (transformations), shadow mapping, rendering, shaders
 
 \subsection{Why this project}
+Shading has a wide rande of applications across different types of projects. In comparison, some of the other project options seem more limited in scope and applicability.
+% 2.3 widely applicable, vs other projects seemed to be really specific.
 
 
 \section{Resources}
 
 
 \section{Timeline}
+$\begin{array}{ll}
+    \text{Week of February 4th:} & \text{Create design documentation, feature list, priority list, task list;} \\
+    \text{Week of February 27th:} & \text{50\% of features are implemented or nearly implemented;} \\
+    \text{Week of March 17th:} & \text{All features are implemented. Focus on debugging and polishing;} \\
+    \text{Two days before presentaion:} & \text{All coding is complete. Preparation for final presentation.}
+\end{array}$
+
 
 \section{References}
 \begin{enumerate}
