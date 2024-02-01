@@ -59,6 +59,10 @@ light source to move will also allow us to demonstrate different types of shadow
 %  \bigskip
 %  \includesvg[pretex=\scriptsize, scale=0.8]{UML.svg}
 %\end{figure}
+
+% fig 1 caption: Example object floating in the centre of an opaque, hollow cube. Object is complex enough to cast shadows on itself from moveable light source within the cube.
+% fig 2 caption: Example camera movement inside cube, which is fixed on the object and can be rotated in a sphere around it.
+% fig 3 caption: Example scene
     
 \subsection{Features}
 Our project will include the following features: shadow mapping, shaders, camera movement, lighting, including changes in direction of
@@ -84,7 +88,15 @@ $\begin{array}{ll}
 
 \section{References}
 \begin{enumerate}
-    \item insert reference here (don't worry 'bout formatting)
+    \item Opengl-tutorial – Turorial 16: Shadow Mapping. https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-16-shadow-mapping/. Covers the basics of shadow mapping in OpenGL and common issues encountered.
+    \item Shadow Mapping with Today’s OpenGL Hardware. https://developer.download.nvidia.com/assets/gamedev/docs/GDC01_Shadows.pdf. An introduction to shadows with example figures and equations.
+    \item Joey de Vries, Learn OpenGL: Learn modern OpenGL graphics programming in a step-by-step. Chapter II: Lighting provides excellent information regarding basic lighting implementation. Chapter V: Advanced Lighting has a section specifically on shadow mapping. The textbook is also a great general resource for OpenGl.
+    \item Shadow algorithms for computer graphics by Franklin C. Crow. https://doi-org.proxy.library.carleton.ca/10.1145/965141.563901. Discusses basic light sources, calculating shadow boundaries, and the different shadow rendering techniques.
+    \item Fast shadows and lighting effects using texture mapping by Mark Segal, Carl Korobkin, Rolf van Widenfelt, Jim Foran, and Paul Haeberli. https://doi-org.proxy.library.carleton.ca/10.1145/142920. Covers lighting equations and preliminary information as well as texture mapping.
+    \item Rendering antialiased shadows with depth maps by William T. Reeves, David H. Salesin, and Robert L. Cook. https://dl-acm-org.proxy.library.carleton.ca/doi/abs/10.1145/37402.37435. Discusses aliasing issues incurred when using depth maps for shadow generation and the creation of soft shadow boundaries.
+    \item An Algorithm of Anti-Aliasing and Real-Time Shadow Rendering Based On Shadow Maps by Jun, L., Hanjun, J., Yang, J., Jin, Y., & Liu, X. https://ocul-crl.primo.exlibrisgroup.com/permalink/01OCUL_CRL/1ortgfo/cdi_proquest_miscellaneous_1671401027. Covers anti-aliasing and determining shadow edge points.
+    \item OpenGL insights by Cozzi, Patrick, and Riccio, Christopher. https://ocul-crl.primo.exlibrisgroup.com/permalink/01OCUL_CRL/hgdufh/alma991022636805205153. Great general OpenGL resource that also covers advanced techniques. Chapter 19.2, Traditional Shadow Map Rendering in OpenGL, will be especially useful.
+    \item Applying the Real Time Shadowing Method for Creating Soft Shadows in OpenGL by Avdić, Dženan, and Dejan Rančić. https://ocul-crl.primo.exlibrisgroup.com/permalink/01OCUL_CRL/1ortgfo/cdi_openaire_primary_doi_fbfe76c9f999ffc2651e5c0c2e8b6bc9. Discusses real-time shadows with realistic soft edges.
 \end{enumerate}
 
 
