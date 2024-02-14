@@ -1,6 +1,8 @@
 *.sln
 *.vcxproj*
 *.xcodeproj
+*.filters
+*.user
 
 # Prerequisites
 *.d
