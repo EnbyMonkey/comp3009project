@@ -35,5 +35,5 @@
 *.out
 *.app
 
-# vs folders
+# vs local folders and external libraries
 .vs
