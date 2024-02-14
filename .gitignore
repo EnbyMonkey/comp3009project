@@ -38,4 +38,6 @@
 *.app
 
 # vs local folders and external libraries
-.vs
+.vs/
+Debug/
+x64/Debug/
