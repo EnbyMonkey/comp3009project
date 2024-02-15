@@ -11,7 +11,7 @@ int main(int argc, char** argv)
 
     control.initOpenGL(argc, argv, posX, posY, winWidth, winHeight);
     control.init();
-    control::setControl(&control);
+    Control::setControl(&control);
 
     glutMainLoop();
     return 0;

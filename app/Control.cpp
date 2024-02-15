@@ -11,26 +11,24 @@ Control *Control::control = NULL;
 
 /************************************************************/
 /** Constructor **/
-Control::Control()
-
-{
-}
+Control::Control() {}
 
 /** Deconstructor **/
-Control::~Control()
-{
-
-}
+Control::~Control() {}
 
 
 /************************************************************/
 /** Initialization functions **/
 
 /** Init window & OpenGL functions **/
-int Control::initOpenGL(int argc, char **argv, int posX, int posY, int winWidth, int winHeight)
-{
+int Control::initOpenGL(int argc, char **argv, int posX, int posY, int winWidth, int winHeight) {
+    //setup ui
+    UI ui;
+    UI::setUI(&ui);
+    
     int windowId;
     glutInit(&argc, argv);
+    
 
     //initialize OpenGLwindow
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
@@ -47,11 +45,11 @@ int Control::initOpenGL(int argc, char **argv, int posX, int posY, int winWidth,
     //setup callbacks
     glutDisplayFunc(Control::renderCB);
     glutReshapeFunc(Control::resizeWindowCB);
-    glutKeyboardFunc(Control::keyboardCB);
-    glutSpecialFunc(Control::specialKeyboardCB);
-    glutMotionFunc(Control::mouseCB);
-    glutPassiveMotionFunc(Control::passiveMouseCB);
-    glutTimerFunc(FRAME_TIME, Control::timerCB, UPDATE_RENDERRED_OBJECTS);
+    glutKeyboardFunc(UI::keyboardCB);
+    glutSpecialFunc(UI::specialKeyboardCB);
+    glutMotionFunc(UI::mouseCB);
+    glutPassiveMotionFunc(UI::passiveMouseCB);
+    //glutTimerFunc(FRAME_TIME, Control::timerCB, UPDATE_RENDERRED_OBJECTS);
     
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
@@ -83,27 +81,10 @@ void Control::setControl(Control * _control) {
 
 
 /************************************************************/
-
 /** CALLBACK FUNCTIONS **/
 
 /** Render callback **/
 void Control::renderCB() { control->render(); }
-
-
-/** Mouse input callback (mouse buttons pressed) **/
-void Control::mouseCB(int x, int y) { control->mouse(x, y); }
-
-
-/** Mouse input callback (no mouse buttons pressed) **/
-void Control::passiveMouseCB(int x, int y) { control->passiveMouse(x, y); }
-
-
-/** Keyboard callback (regular keys) **/
-void Control::keyboardCB(unsigned char key, int x, int y) { control->keyboard(key, x, y); }
-
-
-/** Keyboard callback (special keys) **/
-void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboard(key, x, y); }
 
 
 /** Window resize callback **/
@@ -124,54 +105,28 @@ void Control::timerCB(int operation) {
 void Control::render() {
     Matrix4f viewMat, projMat;
     
-    //Clear screen
+    //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     
-    //Set the view matrix
+    //set the view matrix
     /*glMatrixMode(GL_MODELVIEW);
     viewMat = cam.getViewMatrix(NULL);
     viewMat = Matrix4f::transpose(viewMat);
     glLoadMatrixf((GLfloat*)viewMat.data());*/
 
 
-    //Set the projection matrix
+    //set the projection matrix
     /*projMat = cam.getProjectionMatrix(NULL);
     glMatrixMode(GL_PROJECTION);
     projMat = Matrix4f::transpose(projMat);
     glLoadMatrixf((GLfloat*)projMat.data());*/
 
 
-    //Render objects
+    //render objects
     //obj.render();
     
     glutSwapBuffers();
-}
-
-
-/** Mouse movement handler **/
-void Control::mouse(int x, int y) {
-}
-
-/** Passive mouse movement handler **/
-void Control::passiveMouse(int x, int y) {
-}
-
-
-/** Keyboard input handler **/
-void Control::keyboard(unsigned char key, int x, int y)
-{
-    //switch(key)
-
-    //glutPostRedisplay();
-}
-
-
-/** Special keyboard input handler **/
-void Control::specialKeyboard(int key, int x, int y) {
-    //switch(key)
-
-    //glutPostRedisplay();
 }
 
 

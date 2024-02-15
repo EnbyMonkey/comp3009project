@@ -2,16 +2,22 @@
 #ifndef CONTROL_HEADER
 #define CONTROL_HEADER
 
-#include "GL/glew.h"
 #ifdef __APPLE__
 #define GL_SILENCE_DEPRECATION
+#include "GL/glew.h"
 #include <GLUT/glut.h>
 #else
+#include "GL/glew.h"
 #include "GL/glut.h"
 #endif
 
+#include "UI.h"
+#include <vector>
+#include "GL/nuss_math.h"
+
+
 class Control {
-    public:
+public:
     Control();
     ~Control();
     
@@ -22,13 +28,8 @@ class Control {
     
     //static callbacks
     static void renderCB();
-    static void keyboardCB(unsigned char key, int x, int y);
-    static void specialKeyboardCB(int key, int x, int y);
-    static void mouseCB(int x, int y);
-    static void passiveMouseCB(int x, int y);
     static void resizeWindowCB(int width, int height);
     static void timerCB(int operation);
-}
 
 private:
     static Control* control;
@@ -36,12 +37,6 @@ private:
 
     void render();
     void resizeWindow(int width, int height);
-
-    void keyboard(unsigned char key, int x, int y);
-    void specialKeyboard(int key, int x, int y);
-
-    void mouse(int x, int y); //movement while button pressed
-    void passiveMouse(int x, int y); //movement when none pressed
 
     int timer(int operation);
 };
