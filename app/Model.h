@@ -11,33 +11,32 @@
 #include "GL/glut.h"
 #endif
 
-#include "Geometry.h"
+#include <GL/glm/vec3.hpp>
 
 class Model {
 public:
 	Model();
-	Model(Vertices, Indices);
+	Model(glm::vec3* v, glm::vec3* c);
 	~Model();
 
 	// methods
 	virtual int render();
-	void setInitialRotation(float angleX, float angleY, float angleZ);
-	void setInitialPosition(Vector3f position);
-	void rotate(float angleX, float angleY, float angleZ);
+	void setInitialOrientation(glm::vec3 orientation);
+	void setInitialOrientation(float angleX, float angleY, float angleZ);
+	void setInitialPosition(glm::vec3 position);
+	void setInitialPosition(int posX, int posY, int posZ);
+	//void rotate(float angleX, float angleY, float angleZ);
 
 	
 
 protected:
-	// use .obj file instead?
-	Vertices vertices; // vertex coordinates
-	Indices indices; // vertex indices
+	glm::vec3 position; // the position of the object in space. usually a vertex in the object. useful to make note of which one
+	glm::vec3 scale; // a scaling factor in each axis: scale.x, scale.y, scale.z
 
-	float x_axis_rotation; // the angle of rotation in the x-axis
-	float y_axis_rotation; // the angle of rotation in the y-axis
-	float z_axis_rotation; // the angle of rotation in the z-axis
+	glm::vec3 orientation; // the angle of rotation in the x,y,z-axes
 
-	Vector3f position; // the position of the object in space. usually a vertex in the object. useful to make note of which one
-	Vector3f scale; // a scaling factor in each axis: scale.x, scale.y, scale.z
+	glm::vec3* vertices;
+	glm::vec3* colors;
 };
 
 
