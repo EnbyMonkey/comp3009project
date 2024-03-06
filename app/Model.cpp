@@ -1,34 +1,31 @@
 #include "Model.h"
 
-Model::Model() {}
-
-Model::Model(glm::vec3* v, glm::vec3* c) {
-	vertices = v;
-	colors = c;
-}
+Model::Model(std::string vertexShaderFilePath,
+	std::string fragmentShaderFilePath, 
+	std::vector<glm::vec3> vertices, 
+	std::vector<glm::vec2> uvs,
+	std::vector<glm::vec3> normals,
+	std::vector<unsigned short> indices,
+	std::vector<glm::vec3> indexed_vertices,
+	std::vector<glm::vec2> indexed_uvs,
+	std::vector<glm::vec3> indexed_normals) :
+shader(vertexShaderFilePath, fragmentShaderFilePath),
+vertices(vertices),
+uvs(uvs),
+normals(normals),
+indices(indices),
+indexed_vertices(indexed_vertices),
+indexed_uvs(indexed_uvs),
+indexed_normals(indexed_normals)
+{}
 
 Model::~Model() {};
 
-int Model::render() {}
+void Model::render(glm::mat4 MVP) {}
 
-void Model::setInitialOrientation(glm::vec3 orientation) {
-	this->orientation = orientation;
+void Model::initGeom() {}
+
+void Model::initGeom(std::string vertex_shader, std::string fragment_shader) {
+	
 }
 
-void Model::setInitialOrientation(float angleX, float angleY, float angleZ) {
-	orientation = glm::vec3(angleX, angleY, angleZ);
-}
-
-void Model::setInitialPosition(glm::vec3 position) {
-	this->position = position;
-}
-
-void Model::setInitialPosition(int posX, int posY, int posZ) {
-	this->position = glm::vec3(posX, posY, posZ);
-}
-
-/*
-void Model::rotate(float angleX, float angleY, float angleZ) {
-
-}
-*/
