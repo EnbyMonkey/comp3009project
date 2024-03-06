@@ -21,12 +21,16 @@ Control::~Control() {}
 /** Initialization functions **/
 
 /** Init window & OpenGL functions **/
-int Control::initOpenGL(int argc, char **argv, int posX, int posY, int winWidth, int winHeight) {
+int Control::initOpenGL(int argc, char **argv) {
     //setup ui
     UI ui;
     UI::setUI(&ui);
     
+    //set window position & size
     int windowId;
+    int posX = 100, posY = 10;
+    int winWidth = 300, winHeight = 300;
+    
     glutInit(&argc, argv);
     
 

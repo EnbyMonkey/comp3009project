@@ -23,7 +23,7 @@ public:
     
     //init functions
     static void setControl(Control * _control); //for static fns
-    int initOpenGL(int argc, char** argv, int posX, int posY, int winWidth, int winHeight);
+    int initOpenGL(int argc, char** argv);
     int init(); //init geoms
     
     //static callbacks
