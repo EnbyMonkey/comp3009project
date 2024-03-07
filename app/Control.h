@@ -11,6 +11,7 @@
 #include "GL/glut.h"
 #endif
 
+#include "defs.h"
 #include "UI.h"
 #include <vector>
 #include "GL/nuss_math.h"

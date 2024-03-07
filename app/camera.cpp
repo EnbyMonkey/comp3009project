@@ -2,8 +2,8 @@
 
 
 /** Constructor **/
-Camera::Camera(): position(0.0,0.0,0.0), lookAtVector(0.0,0.0,100.0), upVector(0.0,1.0,0.0), speed(0), nearPlane(0.1), farPlane(1000), fieldOfView(60), aspectRatio(1.0) {
-	viewMat = Matrix4f::cameraMatrix(position, lookAtVector, upVector);
+Camera::Camera(): position(0.0,0.0,0.0), lookAtVector(0.0,0.0,100.0), upVector(0.0,1.0,0.0), moveSpeed(1), rotateSpeed(1), nearPlane(0.1), farPlane(1000), fieldOfView(60), aspectRatio(1.0) {
+	viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
 	projMat = Matrix4f::symmetricPerspectiveProjectionMatrix(fieldOfView, aspectRatio, nearPlane, farPlane);
 }
 
@@ -11,220 +11,54 @@ Camera::Camera(): position(0.0,0.0,0.0), lookAtVector(0.0,0.0,100.0), upVector(0
 Camera::~Camera() {}
 
 
-/******************************************************************/
-
 /**
- * Perform a roll rotation
- *
- * @params
- *     degrees  the number of degrees to rotate
+ * Update the view matrix
  */
-void Camera::roll(float degrees) {
-    Vector3f rotationVec = -lookAtVector;
-    updateOrientation(rotationVec, degrees);
+void Camera::updateViewMat() {
+    viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
 }
 
 
-/**
- * Perform a pitch rotation
- *
- * @params
- *     degrees  the number of degrees to rotate
- */
-void Camera::pitch(float degrees) {
-    Vector3f rotationVec = Vector3f::cross(lookAtVector, upVector);
-    updateOrientation(rotationVec, degrees);
-}
 
-/**
-* Perform a yaw rotation
-*
-* @params
-*     degrees  the number of degrees to rotate
-*/
-void Camera::yaw(float degrees) {
-    Vector3f rotationVec = upVector;
-    updateOrientation(rotationVec, degrees);
-}
-
-/**
- * Perform a rotation by updating the camera's up vector
- *
- * @params
- *  rotationVec   rotation vector - defines rotation direction
- *  degrees       the number of degrees to rotate
- */
-void Camera::updateOrientation(Vector3f rotationVec, float degrees) {
-    Matrix4f rotationMat;
-    Vector4f u;
-    Vector3f xaxis;
-    
-    //create rotation matrix
-    rotationMat = Matrix4f::rotateVector(rotationVec, degrees, 1);
-    
-    //perform the rotation
-    u = rotationMat * upVector;
-    upVector = u.to3D();
-    u = rotationMat * lookAtVector;
-    lookAtVector = u.to3D();
-
-    //update the upVector
-    xaxis = Vector3f::cross(upVector, lookAtVector);
-    upVector = Vector3f::cross(lookAtVector, xaxis);
-    upVector.normalize();
-    lookAtVector.normalize();
-}
-
-
-/******************************************************************/
-/**
-* Get the current position of the camera
-*
-* @return
-*     Camera position as a Vector3f
-*/
-Vector3f Camera::getPosition(void) { return position; }
-
-
-/**
-* Get the lookAt point of the camera
-*
-* @return
-*     Camera lookAt point as a Vector3f
-*/
-//Vector3f Camera::getLookAtPoint(void) { return (position + lookAtVector); }
-
-
-/**
-* Get the up vector point of the camera
-*
-* @return
-*     Camera up vector point as a Vector3f
-*/
-//Vector3f Camera::getUpVector(void) { return (upVector); }
-
-
+/************************ GETTERS ************************/
 /**
  * Get the view matrix of the camera
  *
+ * @params
+ *   viewMatrix     pointer to a view matrix
  * @return
- *   camera view matrix
+ *   the camera's view matrix
  */
 Matrix4f Camera::getViewMatrix(Matrix4f *viewMatrix) {
-    //need to recompute each time?
-    viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
     if(viewMatrix != NULL) *viewMatrix = viewMat;
     return viewMat;
 }
 
 
-
-/******************************************************************/
-
 /**
-* Translate the camera's position
-*
-* @params
-*   dx  translation in the x direction
-*   dy  translation in the y direction
-*   dz  translation in the z direction
-*/
-void Camera::translate(float dx, float dy, float dz) {
-	//update the position
-    position.x += dx;
-    position.y += dy;
-    position.z += dz;
-    
-    //update the view matrix
-    viewMat = Matrix4f::cameraMatrix(position, lookAtVector, upVector);
-}
-
-
-/**
-* Change the camera's position relative to its current position
-*
-* @params
-*   dv  vector3f specifying x y & z translation
-*/
-void Camera::translate(Vector3f dv) {
-    position.x += dv.x;
-    position.y += dv.y;
-    position.z += dv.z;
-    
-    // update the view matrix
-    viewMat = Matrix4f::cameraMatrix(position, lookAtVector, upVector);
-}
-
-/**
-* Set the camera's position to a specific position
-*
-* @params
-*   x  new x position
-*   y  new y position
-*   z  new z position
-*/
-void Camera::setPosition(float x, float y, float z) {
-    position.x = x;
-    position.y = y;
-    position.z = z;
-    
-    //update the view matrix
-    viewMat = Matrix4f::cameraMatrix(position, lookAtVector, upVector);
-}
-
-/**
-* Move the camera to a specific position
-*
-* @params
-*   dv  vector specifying x y & z position
-*/
-void Camera::setPosition(Vector3f dv) {
-    position.x = dv.x;
-    position.y = dv.y;
-    position.z = dv.z;
-    
-    //update the view matrix
-    viewMat = Matrix4f::cameraMatrix(position, lookAtVector, upVector);
-}
-
-
-/******************************************************************/
-/**
-* Move the camera forwards/along the look at vector
-*
-* @params
-*   units   how far forwards to move
-* @return
-*   camera's new position
-*/
-Vector3f Camera::moveForward(float units) {
-    //update the position using the lookAtVector
-    position += lookAtVector * units;
-
-    //update the view matrix
-    viewMat = Matrix4f::cameraMatrix(position, lookAtVector, upVector);
-    return position;
-}
-
-
-/**
- * Move the camera backwards/along the look at vector
+ * Get the projection matrix of the camera
  *
  * @params
- *   units  how far backwards to move
+ *   projMatrix     pointer to a projection matrix
  * @return
- *   camera's new position
+ *   the camera's projection matrix
  */
-Vector3f Camera::moveBackward(float units) {
-     return moveForward(-units);
+Matrix4f Camera::getProjectionMatrix(Matrix4f *projMatrix) {
+    if(projMatrix != NULL) *projMatrix = projMat;
+    return projMat;
 }
 
+/**
+* Get the current position of the camera
+*
+* @return
+*   Camera position as a Vector3f
+*/
+Vector3f Camera::getPosition(void) { return position; }
 
 
 
-
-/*********************************************************************************/
-
+/************************ SETTERS ************************/
 /**
  * Set the camera's initial position parameters
  *
@@ -241,30 +75,8 @@ void Camera::setCamera(Vector3f position, Vector3f lookAtPoint, Vector3f upVecto
     lookAtVector.normalize();
     upVector.normalize();
     
-    viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
+    updateViewMat();
 }
-
-
-/*********************************************************************************/
-/**
- * Update the camera speed (number of units to move each cycle)
- *
- * @params
- *   speed  how much to increase the current speed
- */
-void Camera::updateSpeed(float speed) { this->speed += speed; }
-
-
-/**
- * Get the current camera speed
- *
- * @returns
- *   the current camera speed
- */
-float Camera::getSpeed(void) { return speed; }
-
-
-/*********************************************************************************/
 
 
 /**
@@ -274,62 +86,130 @@ float Camera::getSpeed(void) { return speed; }
  *   x - new lookAt x position
  *   y - new lookAt y position
  *   z - new lookAt z position
- *//*
-int Camera::changeLookAtVector(float x, float y, float z)
-{
-	lookAtVector.x = x;
-	lookAtVector.y = y;
-	lookAtVector.z = z;
-	// update the view matrix
-	viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
-
-	return 0;
-}*/
-
-
-
-/*********************************************************************************/
-
-
-/**
- * Move the camera right
- *
- * @params
- *   units   how far right to move
- * @return
- *   camera's new position
  */
-Vector3f Camera::moveRight(float units) {
-     position.x += units;
+void Camera::setLookAtPoint(float x, float y, float z) {
+    lookAtVector.x = x;
+    lookAtVector.y = y;
+    lookAtVector.z = z;
     
-    // update the view matrix
-    viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
-
-    return position;
+    updateViewMat();
 }
 
 
 /**
- * Move the camera left
+* Set the camera's position to a specific position via xyz values
+*
+* @params
+*   x  new x position
+*   y  new y position
+*   z  new z position
+*/
+void Camera::setPosition(float x, float y, float z) {
+    position.x = x;
+    position.y = y;
+    position.z = z;
+    
+    updateViewMat();
+}
+
+/**
+* Set the camera to a specific position via a vector
+*
+* @params
+*   dv  vector specifying x y & z position
+*/
+void Camera::setPosition(Vector3f dv) {
+    position.x = dv.x;
+    position.y = dv.y;
+    position.z = dv.z;
+    
+    updateViewMat();
+}
+
+
+
+/************************ TRANSFORMATIONS ************************/
+/**
+ * Rotate the camera
  *
  * @params
- *   units  how far left to move
- * @return
- *   camera's new position
+ *   dir        which direction to rotate (roll, pitch, yaw)
+ *   degrees    how many degrees to rotate
  */
-Vector3f Camera::moveLeft(float units) {
-	return moveRight(-units);
+void Camera::rotate(int dir, float degrees) {
+    Vector3f rotationVec;
+    Matrix4f rotationMat;
+    Vector4f u;
+    degrees *= rotateSpeed;
+    
+    if(dir == ROLL) rotationVec = -lookAtVector;
+    if(dir == PITCH) rotationVec = Vector3f::cross(lookAtVector, upVector);
+    if(dir == YAW) rotationVec = upVector;
+    
+    //create rotation matrix
+    rotationMat = Matrix4f::rotateVector(rotationVec, degrees, 1);
+    
+    //perform the rotation
+    u = rotationMat * upVector;
+    upVector = u.to3D();
+    u = rotationMat * lookAtVector;
+    lookAtVector = u.to3D();
+    
+    updateViewMat();
 }
 
 
-/****************************************************************************************/
-// zoom functions
+/**
+* Translate the camera's position via xyz values
+*
+* @params
+*   dx  translation in the x direction
+*   dy  translation in the y direction
+*   dz  translation in the z direction
+*/
+void Camera::translate(float dx, float dy, float dz) {
+    position.x += dx;
+    position.y += dy;
+    position.z += dz;
+    
+    updateViewMat();
+}
 
 
 /**
- * Zoom the camera in once
+* Translate the camera's position via vector
+*
+* @params
+*   dv  vector specifying x y & z translation
+*/
+void Camera::translate(Vector3f dv) {
+    position.x += dv.x;
+    position.y += dv.y;
+    position.z += dv.z;
+    
+    updateViewMat();
+}
+
+
+/**
+ * Move the camera along its axis
+ *
+ * @params
+ *   dir     which direction to move in (forwards, backwards, left, or right)
+ *   units   how far to move
  */
-void Camera::zoomIn() { zoomIn(1); }
+void Camera::move(int dir, float units) {
+    units *= moveSpeed;
+    
+    if(dir == RIGHT) position.x += units;
+    if(dir == LEFT) position.x -= units;
+    if(dir == UP) position += upVector * units;
+    if(dir == DOWN) position -= upVector * units;
+    if(dir == FORWARDS) position += lookAtVector * units;
+    if(dir == BACKWARDS) position -= lookAtVector * units;
+    
+    updateViewMat();
+}
 
 
 /**
@@ -348,53 +228,9 @@ void Camera::zoomIn(float units) {
 }
 
 /**
- * Zoom the camera out once by changing the field of view
- */
-void Camera::zoomOut() { zoomOut(1); }
-
-/**
  * Zoom the camera out by changing the field of view
  *
  * @params
  *   units   how much to zoom the camera
  */
 void Camera::zoomOut(float units) { zoomIn(-units); }
-
-
-
-
-/**
- * Set the perspective projection of the camera
- *
- * @params
- *   fieldOfView -
- *   aspectRatio -
- *   nearPlane   -
- *   farPlane    -
- * @return
- *   0?
- *//*
-int Camera::setPerspectiveView(float fieldOfView, float aspectRatio, float nearPlane, float farPlane) {
-	this->fieldOfView = fieldOfView;
-	this->aspectRatio = aspectRatio;
-	this->nearPlane = nearPlane;
-	this->farPlane = farPlane;
-	projMat = Matrix4f::symmetricPerspectiveProjectionMatrix(fieldOfView, aspectRatio, nearPlane, farPlane);
-
-	return 0;
-}*/
-
-
-/**
- * Get the projection matrix of the camera
- *
- * @params
- *   projMatrix -
- * @return
- *   the projection transformation matrix
- */
-Matrix4f Camera::getProjectionMatrix(Matrix4f *projMatrix) {
-	if(projMatrix != NULL) *projMatrix = projMat;
-
-	return projMat;
-}
