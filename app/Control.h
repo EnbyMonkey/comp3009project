@@ -11,10 +11,11 @@
 #include "GL/glut.h"
 #endif
 
+#include "GL/nuss_math.h"
+
 #include "defs.h"
 #include "UI.h"
-#include <vector>
-#include "GL/nuss_math.h"
+#include "Camera.h"
 
 
 class Control {
@@ -34,7 +35,8 @@ public:
 
 private:
     static Control* control;
-    //models & camera go here
+    
+    Camera cam;
 
     void render();
     void resizeWindow(int width, int height);
