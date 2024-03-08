@@ -1,10 +1,20 @@
-#include "camera.h"
+#include "Camera.h"
 
 
 /** Constructor **/
-Camera::Camera(): position(0.0,0.0,0.0), lookAtVector(0.0,0.0,100.0), upVector(0.0,1.0,0.0), moveSpeed(1), rotateSpeed(1), nearPlane(0.1), farPlane(1000), fieldOfView(60), aspectRatio(1.0) {
-	viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
-	projMat = Matrix4f::symmetricPerspectiveProjectionMatrix(fieldOfView, aspectRatio, nearPlane, farPlane);
+Camera::Camera():
+    position(0.0,0.0,0.0),
+    lookAtVector(0.0,0.0,100.0),
+    upVector(0.0,1.0,0.0),
+    moveSpeed(1),
+    rotateSpeed(1),
+    nearPlane(0.1),
+    farPlane(1000),
+    fieldOfView(60),
+    aspectRatio(1.0)
+{
+    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
 /** Deconstructor **/
@@ -15,7 +25,7 @@ Camera::~Camera() {}
  * Update the view matrix
  */
 void Camera::updateViewMat() {
-    viewMat = Matrix4f::cameraMatrix(position, position + lookAtVector, upVector);
+    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
 }
 
 
@@ -29,7 +39,7 @@ void Camera::updateViewMat() {
  * @return
  *   the camera's view matrix
  */
-Matrix4f Camera::getViewMatrix(Matrix4f *viewMatrix) {
+glm::mat4 Camera::getViewMatrix(glm::mat4 *viewMatrix) {
     if(viewMatrix != NULL) *viewMatrix = viewMat;
     return viewMat;
 }
@@ -43,7 +53,7 @@ Matrix4f Camera::getViewMatrix(Matrix4f *viewMatrix) {
  * @return
  *   the camera's projection matrix
  */
-Matrix4f Camera::getProjectionMatrix(Matrix4f *projMatrix) {
+glm::mat4 Camera::getProjectionMatrix(glm::mat4 *projMatrix) {
     if(projMatrix != NULL) *projMatrix = projMat;
     return projMat;
 }
@@ -52,9 +62,9 @@ Matrix4f Camera::getProjectionMatrix(Matrix4f *projMatrix) {
 * Get the current position of the camera
 *
 * @return
-*   Camera position as a Vector3f
+*   Camera position as a vector
 */
-Vector3f Camera::getPosition(void) { return position; }
+glm::vec3 Camera::getPosition(void) { return position; }
 
 
 
@@ -67,13 +77,13 @@ Vector3f Camera::getPosition(void) { return position; }
  *   lookAtPoint    point the camera is looking at
  *   upVector       camera up vector
  */
-void Camera::setCamera(Vector3f position, Vector3f lookAtPoint, Vector3f upVector) {
+void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector) {
     this->position = position;
     this->upVector = upVector;
     
     lookAtVector = lookAtPoint - position;
-    lookAtVector.normalize();
-    upVector.normalize();
+    lookAtVector = glm::normalize(lookAtVector);
+    upVector = glm::normalize(upVector);
     
     updateViewMat();
 }
@@ -118,7 +128,7 @@ void Camera::setPosition(float x, float y, float z) {
 * @params
 *   dv  vector specifying x y & z position
 */
-void Camera::setPosition(Vector3f dv) {
+void Camera::setPosition(glm::vec3 dv) {
     position.x = dv.x;
     position.y = dv.y;
     position.z = dv.z;
@@ -137,23 +147,15 @@ void Camera::setPosition(Vector3f dv) {
  *   degrees    how many degrees to rotate
  */
 void Camera::rotate(int dir, float degrees) {
-    Vector3f rotationVec;
-    Matrix4f rotationMat;
-    Vector4f u;
+    glm::vec3 rotationVec;
     degrees *= rotateSpeed;
     
     if(dir == ROLL) rotationVec = -lookAtVector;
-    if(dir == PITCH) rotationVec = Vector3f::cross(lookAtVector, upVector);
+    if(dir == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
     if(dir == YAW) rotationVec = upVector;
     
-    //create rotation matrix
-    rotationMat = Matrix4f::rotateVector(rotationVec, degrees, 1);
-    
-    //perform the rotation
-    u = rotationMat * upVector;
-    upVector = u.to3D();
-    u = rotationMat * lookAtVector;
-    lookAtVector = u.to3D();
+    lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
+    upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
     
     updateViewMat();
 }
@@ -182,7 +184,7 @@ void Camera::translate(float dx, float dy, float dz) {
 * @params
 *   dv  vector specifying x y & z translation
 */
-void Camera::translate(Vector3f dv) {
+void Camera::translate(glm::vec3 dv) {
     position.x += dv.x;
     position.y += dv.y;
     position.z += dv.z;
@@ -224,7 +226,7 @@ void Camera::zoomIn(float units) {
     if(fieldOfView < 10) fieldOfView = 10;
 
     //update the projection matrix
-    projMat = Matrix4f::symmetricPerspectiveProjectionMatrix(fieldOfView, aspectRatio, nearPlane, farPlane);
+    projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
 /**

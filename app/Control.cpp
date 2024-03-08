@@ -74,7 +74,7 @@ int Control::init() {
     //init geoms of all models
     
     //set the camera initial position
-    cam.setCamera(Vector3f(30, 30, 100), Vector3f(0, 0, 0), Vector3f(0, 1, 0));
+    cam.setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
     
     return 0;
 }
@@ -107,7 +107,7 @@ void Control::timerCB(int operation) {
 
 /** Render function **/
 void Control::render() {
-    Matrix4f viewMat, projMat, vpMat;
+    glm::mat4 viewMat, projMat, vpMat;
     
     //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
