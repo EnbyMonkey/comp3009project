@@ -12,4 +12,6 @@
 #define PITCH 2
 #define YAW 3
 
+// should also define window size here
+
 #endif

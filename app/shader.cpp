@@ -1,5 +1,9 @@
 #include "shader.h"
 
+Shader::Shader() {}
+
+Shader::~Shader() {}
+
 // read and build shader in the constructor
 Shader::Shader(std::string vertexShaderFilePath, std::string fragmentShaderFilePath) {
 	

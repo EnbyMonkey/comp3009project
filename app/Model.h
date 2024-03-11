@@ -17,32 +17,38 @@
 #include <GL/glm/glm.hpp>
 #include <GL/glm/gtc/matrix_transform.hpp>
 
-#include "shader.h"
+//#include "shader.h"
 
 
 class Model {
 public:
-	Model(std::string vertexShaderFilePath,
-		std::string fragmentShaderFilePath,
-		std::vector<glm::vec3> vertices,
-		std::vector<glm::vec2> uvs,
-		std::vector<glm::vec3> normals,
-		std::vector<unsigned short> indices,
-		std::vector<glm::vec3> indexed_vertices,
-		std::vector<glm::vec2> indexed_uvs,
-		std::vector<glm::vec3> indexed_normals);
+//	Model(std::string vertexShaderFilePath,
+//		std::string fragmentShaderFilePath,
+//		std::vector<glm::vec3> vertices,
+//		std::vector<glm::vec2> uvs,
+//		std::vector<glm::vec3> normals,
+//		std::vector<unsigned short> indices,
+//		std::vector<glm::vec3> indexed_vertices,
+//		std::vector<glm::vec2> indexed_uvs,
+//		std::vector<glm::vec3> indexed_normals);
+	Model();
 	~Model();
 
 	// methods
-	virtual void render(glm::mat4 MVP); // model-view-projection matrix
-	virtual void initGeom();
-	void initGeom(std::string vertex_shader, std::string fragment_shader);
+	//virtual void render();
+	//virtual void initGeom();
+	void render(); // return to virtual once we implement child class
+	void initGeom();
 
+	// I copied this from the learn openGL example but I'm not sure we need it, and it's not implemented
+	//void initGeom(std::string vertex_shader, std::string fragment_shader);
 
+	glm::mat4 getModelMat();
 	
 
 protected:
-	Shader shader;
+	glm::mat4 modelMat;
+
 	GLuint cubeVAO; // move to child
 	GLuint cubeVBO; // move to child
 

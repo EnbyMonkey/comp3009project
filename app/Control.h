@@ -16,6 +16,8 @@
 #include "defs.h"
 #include "UI.h"
 #include "Camera.h"
+#include "Model.h"
+#include "Shader.h"
 
 
 class Control {
@@ -37,6 +39,8 @@ private:
     static Control* control;
     
     Camera cam;
+    Model testObj;
+    Shader testShader;
 
     void render();
     void resizeWindow(int width, int height);

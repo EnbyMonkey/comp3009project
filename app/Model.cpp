@@ -1,5 +1,6 @@
 #include "Model.h"
 
+/*
 Model::Model(std::string vertexShaderFilePath,
 	std::string fragmentShaderFilePath, 
 	std::vector<glm::vec3> vertices, 
@@ -18,17 +19,21 @@ indexed_vertices(indexed_vertices),
 indexed_uvs(indexed_uvs),
 indexed_normals(indexed_normals)
 {}
+*/
 
-Model::~Model() {};
+Model::Model() {}
+
+Model::~Model() {}
 
 // move implementation to child
-void Model::render(glm::mat4 MVP) {
+void Model::render() {
     glBindVertexArray(cubeVAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
 }
 
 // move implementation to child
+// we can have initGeom stuff happen automatically in the constructor instead maybe
 void Model::initGeom() {
     float vertices[] = {
         // back face
@@ -90,9 +95,18 @@ void Model::initGeom() {
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
+
+    // set initial model transformation
+    glm::mat4 scaleMat = glm::mat4(1);
+    modelMat = glm::scale(scaleMat, glm::vec3(10, 10, 10)) * modelMat;
 }
 
+/*
 void Model::initGeom(std::string vertex_shader, std::string fragment_shader) {
 	
 }
+*/
 
+glm::mat4 Model::getModelMat() {
+    return modelMat;
+}
