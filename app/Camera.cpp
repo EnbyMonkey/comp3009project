@@ -79,11 +79,8 @@ glm::vec3 Camera::getPosition(void) { return position; }
  */
 void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector) {
     this->position = position;
-    this->upVector = upVector;
-    
-    lookAtVector = lookAtPoint - position;
-    lookAtVector = glm::normalize(lookAtVector);
-    upVector = glm::normalize(upVector);
+    this->upVector = glm::normalize(upVector);
+    this->lookAtVector = glm::normalize(lookAtPoint - position);
     
     updateViewMat();
 }
@@ -98,10 +95,7 @@ void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVe
  *   z - new lookAt z position
  */
 void Camera::setLookAtPoint(float x, float y, float z) {
-    lookAtVector.x = x;
-    lookAtVector.y = y;
-    lookAtVector.z = z;
-    
+    lookAtVector = glm::vec3(x, y, z) - position;
     updateViewMat();
 }
 
@@ -115,10 +109,7 @@ void Camera::setLookAtPoint(float x, float y, float z) {
 *   z  new z position
 */
 void Camera::setPosition(float x, float y, float z) {
-    position.x = x;
-    position.y = y;
-    position.z = z;
-    
+    position = glm::vec3(x, y, z);
     updateViewMat();
 }
 
@@ -129,10 +120,7 @@ void Camera::setPosition(float x, float y, float z) {
 *   dv  vector specifying x y & z position
 */
 void Camera::setPosition(glm::vec3 dv) {
-    position.x = dv.x;
-    position.y = dv.y;
-    position.z = dv.z;
-    
+    position = dv;
     updateViewMat();
 }
 
