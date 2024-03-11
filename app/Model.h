@@ -11,32 +11,51 @@
 #include "GL/glut.h"
 #endif
 
-#include <GL/glm/vec3.hpp>
+#include <string>
+#include <vector>
+
+#include <GL/glm/glm.hpp>
+#include <GL/glm/gtc/matrix_transform.hpp>
+
+#include "shader.h"
+
 
 class Model {
 public:
-	Model();
-	Model(glm::vec3* v, glm::vec3* c);
+	Model(std::string vertexShaderFilePath,
+		std::string fragmentShaderFilePath,
+		std::vector<glm::vec3> vertices,
+		std::vector<glm::vec2> uvs,
+		std::vector<glm::vec3> normals,
+		std::vector<unsigned short> indices,
+		std::vector<glm::vec3> indexed_vertices,
+		std::vector<glm::vec2> indexed_uvs,
+		std::vector<glm::vec3> indexed_normals);
 	~Model();
 
 	// methods
-	virtual int render();
-	void setInitialOrientation(glm::vec3 orientation);
-	void setInitialOrientation(float angleX, float angleY, float angleZ);
-	void setInitialPosition(glm::vec3 position);
-	void setInitialPosition(int posX, int posY, int posZ);
-	//void rotate(float angleX, float angleY, float angleZ);
+	virtual void render(glm::mat4 MVP); // model-view-projection matrix
+	virtual void initGeom();
+	void initGeom(std::string vertex_shader, std::string fragment_shader);
+
 
 	
 
 protected:
-	glm::vec3 position; // the position of the object in space. usually a vertex in the object. useful to make note of which one
-	glm::vec3 scale; // a scaling factor in each axis: scale.x, scale.y, scale.z
+	Shader shader;
+	GLuint cubeVAO; // move to child
+	GLuint cubeVBO; // move to child
 
-	glm::vec3 orientation; // the angle of rotation in the x,y,z-axes
+	std::vector<glm::vec3> vertices;
+	std::vector<glm::vec2> uvs;
+	std::vector<glm::vec3> normals;
+	//bool res = loadOBJ("suzanne.obj", vertices, uvs, normals);
 
-	glm::vec3* vertices;
-	glm::vec3* colors;
+	std::vector<unsigned short> indices;
+	std::vector<glm::vec3> indexed_vertices;
+	std::vector<glm::vec2> indexed_uvs;
+	std::vector<glm::vec3> indexed_normals;
+	//indexVBO(vertices, uvs, normals, indices, indexed_vertices, indexed_uvs, indexed_normals);
 };
 
 
