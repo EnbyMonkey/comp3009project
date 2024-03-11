@@ -43,6 +43,8 @@ public:
 
 protected:
 	Shader shader;
+	GLuint cubeVAO; // move to child
+	GLuint cubeVBO; // move to child
 
 	std::vector<glm::vec3> vertices;
 	std::vector<glm::vec2> uvs;

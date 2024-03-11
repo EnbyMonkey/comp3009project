@@ -7,7 +7,7 @@ int main(int argc, char** argv)
 
     control.initOpenGL(argc, argv);
     control.init();
-    Control::setControl(&control);
+    Control::setControl(&control); // what does this line do?
 
     glutMainLoop();
     return 0;

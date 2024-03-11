@@ -10,6 +10,9 @@
 #include <sstream>
 #include <iostream>
 
+#include <GL/glm/glm.hpp>
+#include <GL/glm/gtc/matrix_transform.hpp>
+
 class Shader {
 public:
 	Shader(std::string vertexShaderFilePath, std::string fragmentShaderFilePath);
@@ -19,6 +22,7 @@ public:
 	// eg void setLight()
 	// the opengl example uses setBool, setInt, setFloat, with input params std::string name, value
 	// So you put in the name of the uniform you want to set, and the value
+	void setMat4(const std::string& name, const glm::mat4& mat);
 	
 
 	GLuint shaderProgramID;
