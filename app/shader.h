@@ -15,8 +15,13 @@
 
 class Shader {
 public:
+	// constructor
+	Shader();
 	Shader(std::string vertexShaderFilePath, std::string fragmentShaderFilePath);
+
+	~Shader();
 	
+	// methods
 	void use(); // glUseProgram(shaderProgramID);
 	// TODO: create setters for uniforms, to avoid needing to reference ID outside of Shader class
 	// eg void setLight()
@@ -24,10 +29,8 @@ public:
 	// So you put in the name of the uniform you want to set, and the value
 	void setMat4(const std::string& name, const glm::mat4& mat);
 	
-
+	// attributes
 	GLuint shaderProgramID;
-
-
 };
 
 #endif // !SHADER_H

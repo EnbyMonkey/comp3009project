@@ -28,8 +28,8 @@ int Control::initOpenGL(int argc, char **argv) {
     
     //set window position & size
     int windowId;
-    int posX = 100, posY = 10;
-    int winWidth = 300, winHeight = 300;
+    int posX = 100, posY = 100;
+    int winWidth = 400, winHeight = 400;
     
     glutInit(&argc, argv);
     
@@ -72,6 +72,11 @@ int Control::initOpenGL(int argc, char **argv) {
 /** Initialize geometry **/
 int Control::init() {
     //init geoms of all models
+    testObj = Model();
+    testObj.initGeom(); // we could have init geom happen automatically in the Model (child) constructor
+
+    //create shader
+    testShader = Shader("cube.vs", "cube.fs");
     
     //set the camera initial position
     cam.setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
@@ -107,20 +112,22 @@ void Control::timerCB(int operation) {
 
 /** Render function **/
 void Control::render() {
-    glm::mat4 viewMat, projMat, vpMat;
-    
+    glm::mat4 modelMat, viewMat, projMat, vpMat;
+
     //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
-    
+
     //set the view and projection matrices
     projMat = cam.getProjectionMatrix(NULL);
     viewMat = cam.getViewMatrix(NULL);
-    vpMat = projMat * viewMat;
+    modelMat = testObj.getModelMat();
+    vpMat = projMat * viewMat * modelMat;
 
     //render objects
-    //obj.render(vpMat);
-    
+    testShader.use();
+    testShader.setMat4("vpMat", vpMat);
+    testObj.render();
+
     glutSwapBuffers();
 }
 
