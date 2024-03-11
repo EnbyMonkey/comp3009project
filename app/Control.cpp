@@ -72,7 +72,9 @@ int Control::initOpenGL(int argc, char **argv) {
 /** Initialize geometry **/
 int Control::init() {
     //init geoms of all models
+    
     //set the camera initial position
+    cam.setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
     
     return 0;
 }
@@ -84,9 +86,7 @@ void Control::setControl(Control * _control) {
 
 
 
-/************************************************************/
-/** CALLBACK FUNCTIONS **/
-
+/************************ CALLBACKS ************************/
 /** Render callback **/
 void Control::renderCB() { control->render(); }
 
@@ -107,28 +107,19 @@ void Control::timerCB(int operation) {
 
 /** Render function **/
 void Control::render() {
-    Matrix4f viewMat, projMat;
+    glm::mat4 viewMat, projMat, vpMat;
     
     //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     
-    //set the view matrix
-    /*glMatrixMode(GL_MODELVIEW);
+    //set the view and projection matrices
+    projMat = cam.getProjectionMatrix(NULL);
     viewMat = cam.getViewMatrix(NULL);
-    viewMat = Matrix4f::transpose(viewMat);
-    glLoadMatrixf((GLfloat*)viewMat.data());*/
-
-
-    //set the projection matrix
-    /*projMat = cam.getProjectionMatrix(NULL);
-    glMatrixMode(GL_PROJECTION);
-    projMat = Matrix4f::transpose(projMat);
-    glLoadMatrixf((GLfloat*)projMat.data());*/
-
+    vpMat = projMat * viewMat;
 
     //render objects
-    //obj.render();
+    //obj.render(vpMat);
     
     glutSwapBuffers();
 }
