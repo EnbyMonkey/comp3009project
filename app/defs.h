@@ -11,6 +11,8 @@
 #endif
 
 #include <stdio.h>
+#include <string>
+#include <map>
 
 
 // should also define window size here

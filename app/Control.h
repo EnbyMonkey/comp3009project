@@ -4,14 +4,14 @@
 
 #include "defs.h"
 #include "Camera.h"
-#include "Model.h"
+#include "Cube.h"
 #include "Shader.h"
 
 
 class Control {
 public:
     Control();
-    ~Control();
+    ~Control(); // need to implement to free memory allocation
     
     //init functions
     static void setControl(Control * _control); //for static fns
@@ -31,10 +31,11 @@ public:
 private:
     static Control* control;
     
-    //use pointers
-    Camera cam;
-    Model testObj;
-    Shader testShader;
+    Camera* cam;
+    Shader* shader;
+
+    // models
+    Cube* testObj;
 
     void render();
     void resizeWindow(int width, int height);

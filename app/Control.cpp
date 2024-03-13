@@ -9,7 +9,7 @@ Control *Control::control = NULL;
 Control::Control() {}
 
 /** Deconstructor **/
-Control::~Control() {}
+Control::~Control() {} // need to implement
 
 
 
@@ -66,20 +66,18 @@ int Control::initOpenGL(int argc, char **argv) {
 
 
 /**
- * Initialize geometry, shaders, and objects
+ * Initialize shaders, objects, and camera
  */
 int Control::init() {
-    //init geoms of all models
-    testObj = Model();
-    testObj.initGeom(); // we could have init geom happen automatically in the Model (child) constructor
-
-    //get shader attribute locations here?
-    
     //create shader
-    testShader = Shader("cube.vs", "cube.fs");
+    shader = new Shader("cube.vs", "cube.fs");
+
+    //init geoms of all models
+    testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
     
     //set the camera initial position
-    cam.setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    cam = new Camera();
+    cam->setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
     
     return 0;
 }
@@ -180,15 +178,15 @@ void Control::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     //get the view and projection matrices
-    projMat = cam.getProjectionMatrix(NULL);
-    viewMat = cam.getViewMatrix(NULL);
-    modelMat = testObj.getModelMat();
+    projMat = cam->getProjectionMatrix(NULL);
+    viewMat = cam->getViewMatrix(NULL);
+    modelMat = testObj->getModelMat();
     mvpMat = projMat * viewMat * modelMat;
 
     //render objects
-    testShader.use();
-    testShader.setMat4("vpMat", mvpMat);
-    testObj.render();
+    shader->use();
+    shader->setMat4("vpMat", mvpMat);
+    testObj->render();
 
     glutSwapBuffers();
 }
@@ -246,34 +244,34 @@ void Control::keyboard(unsigned char key, int x, int y) {
         exit(0);
         break;
     case 'w':
-        cam.move(FORWARDS, 5);
+        cam->move(FORWARDS, 5);
         break;
     case 's':
-        cam.move(BACKWARDS, 5);
+        cam->move(BACKWARDS, 5);
         break;
     case 'a':
-        cam.rotate(YAW, (float)15);
+        cam->rotate(YAW, (float)15);
         break;
     case 'd':
-        cam.rotate(YAW, (float)-15);
+        cam->rotate(YAW, (float)-15);
         break;
     case 'g':
-        cam.move(RIGHT, 5);
+        cam->move(RIGHT, 5);
         break;
     case 'G':
-        cam.move(LEFT, 5);
+        cam->move(LEFT, 5);
         break;
     case 'h':
-        cam.move(UP, 5);
+        cam->move(UP, 5);
         break;
     case 'H':
-        cam.move(DOWN, 5);
+        cam->move(DOWN, 5);
         break;
     case 'z':
-        cam.zoomIn();
+        cam->zoomIn();
         break;
     case 'Z':
-        cam.zoomOut();
+        cam->zoomOut();
         break;
     default:
 
@@ -296,16 +294,16 @@ void Control::keyboard(unsigned char key, int x, int y) {
 void Control::specialKeyboard(int key, int x, int y) {
     switch (key) {
         case GLUT_KEY_LEFT:
-            cam.rotate(ROLL, (float)15);
+            cam->rotate(ROLL, (float)15);
             break;
         case GLUT_KEY_RIGHT:
-            cam.rotate(ROLL, (float)-15);
+            cam->rotate(ROLL, (float)-15);
             break;
         case GLUT_KEY_UP:
-            cam.rotate(PITCH, (float)15);
+            cam->rotate(PITCH, (float)15);
             break;
         case GLUT_KEY_DOWN:
-            cam.rotate(PITCH, (float)-15);
+            cam->rotate(PITCH, (float)-15);
             break;
     }
     

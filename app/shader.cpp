@@ -99,6 +99,25 @@ void Shader::use() {
 	glUseProgram(shaderProgramID);
 }
 
+std::map<std::string, GLuint> Shader::getAttribLocations() {
+	GLint i, count, size;
+	GLenum type; // type of the variable (float, vec3 or mat4, etc)
+
+	const GLsizei bufSize = 16; // maximum name length
+	GLchar name[bufSize]; // variable name in GLSL
+	GLsizei length; // name length
+	std::map<std::string, GLuint> attribs;
+
+	glGetProgramiv(shaderProgramID, GL_ACTIVE_ATTRIBUTES, &count);
+
+	for (int i = 0; i < count; i++) {
+		glGetActiveAttrib(shaderProgramID, (GLuint)i, bufSize, &length, &size, &type, name);
+		attribs[name] = i;
+	}
+	
+	return attribs;
+}
+
 void Shader::setMat4(const std::string& name, const glm::mat4& mat) {
 	glUniformMatrix4fv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
