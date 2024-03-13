@@ -2,19 +2,7 @@
 #ifndef CONTROL_HEADER
 #define CONTROL_HEADER
 
-#ifdef __APPLE__
-#define GL_SILENCE_DEPRECATION
-#include "GL/glew.h"
-#include <GLUT/glut.h>
-#else
-#include "GL/glew.h"
-#include "GL/glut.h"
-#endif
-
-#include <stdio.h>
-
 #include "defs.h"
-#include "UI.h"
 #include "Camera.h"
 #include "Model.h"
 #include "Shader.h"
@@ -34,16 +22,27 @@ public:
     static void renderCB();
     static void resizeWindowCB(int width, int height);
     static void timerCB(int operation);
+    
+    static void keyboardCB(unsigned char key, int x, int y);
+    static void specialKeyboardCB(int key, int x, int y);
+    static void mouseCB(int x, int y);
+    static void passiveMouseCB(int x, int y);
 
 private:
     static Control* control;
     
+    //use pointers
     Camera cam;
     Model testObj;
     Shader testShader;
 
     void render();
     void resizeWindow(int width, int height);
+    
+    void keyboard(unsigned char key, int x, int y); //ASCII keys
+    void specialKeyboard(int key, int x, int y); //other keys
+    void mouse(int x, int y); //movement while button pressed
+    void passiveMouse(int x, int y); //movement when none
 
     int timer(int operation);
 };

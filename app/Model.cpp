@@ -21,6 +21,8 @@ indexed_normals(indexed_normals)
 {}
 */
 
+
+//pass in locations of attributes in shader
 Model::Model() {}
 
 Model::~Model() {}
@@ -33,7 +35,7 @@ void Model::render() {
 }
 
 // move implementation to child
-// we can have initGeom stuff happen automatically in the constructor instead maybe
+// move to constructor
 void Model::initGeom() {
     float vertices[] = {
         // back face
@@ -91,6 +93,7 @@ void Model::initGeom() {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    // glVertexAttribPointer(positionLoc, 4, GL_FLOAT, GL_FALSE, sizeof(myVertex), (void*)offsetof(myVertex, v));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
     glBindBuffer(GL_ARRAY_BUFFER, 0);

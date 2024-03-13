@@ -6,12 +6,13 @@ Camera::Camera():
     position(0.0,0.0,0.0),
     lookAtVector(0.0,0.0,100.0),
     upVector(0.0,1.0,0.0),
-    moveSpeed(1),
+    moveSpeed(1),  //these will be in def later
     rotateSpeed(1),
+    zoomSpeed(1),
     nearPlane(0.1),
     farPlane(1000),
     fieldOfView(60),
-    aspectRatio(1.0)
+    aspectRatio(1.0) //change to window size (define?)
 {
     viewMat = glm::lookAt(position, position + lookAtVector, upVector);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
@@ -131,16 +132,16 @@ void Camera::setPosition(glm::vec3 dv) {
  * Rotate the camera
  *
  * @params
- *   dir        which direction to rotate (roll, pitch, yaw)
+ *   axis       which axis to rotate (roll, pitch, yaw)
  *   degrees    how many degrees to rotate
  */
-void Camera::rotate(int dir, float degrees) {
+void Camera::rotate(int axis, float degrees) {
     glm::vec3 rotationVec;
     degrees *= rotateSpeed;
     
-    if(dir == ROLL) rotationVec = -lookAtVector;
-    if(dir == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
-    if(dir == YAW) rotationVec = upVector;
+    if(axis == ROLL) rotationVec = -lookAtVector;
+    if(axis == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
+    if(axis == YAW) rotationVec = upVector;
     
     lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
     upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
