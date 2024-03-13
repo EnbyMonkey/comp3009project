@@ -1,6 +1,22 @@
 #ifndef defs_h
 #define defs_h
 
+#ifdef __APPLE__
+#define GL_SILENCE_DEPRECATION
+#include "GL/glew.h"
+#include <GLUT/glut.h>
+#else
+#include "GL/glew.h"
+#include "GL/glut.h"
+#endif
+
+#include <stdio.h>
+
+
+// should also define window size here
+// perspective here
+// speeds
+
 #define UP 0
 #define DOWN 1
 #define LEFT 2
@@ -12,6 +28,5 @@
 #define PITCH 2
 #define YAW 3
 
-// should also define window size here
 
 #endif

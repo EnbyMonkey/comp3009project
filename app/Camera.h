@@ -21,7 +21,7 @@ public:
     void setPosition(glm::vec3 dv);
     
     
-    void rotate(int dir, float degrees);
+    void rotate(int axis, float degrees);
     void translate(float x, float y, float z);
     void translate(glm::vec3 dv);
     void move(int dir, float units = 1);
@@ -42,8 +42,10 @@ private:
     float nearPlane;
     float farPlane;
     
+    //move these to defs only
     float moveSpeed;
     float rotateSpeed;
+    float zoomSpeed;
     
     void updateViewMat();
 };
