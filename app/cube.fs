@@ -1,7 +1,8 @@
-#version 120 
+#version 330
 
-varying vec3 fragColour;
+in vec3 fragColour;
+out vec4 outColour;
 
 void main() {
-    gl_FragColor = vec4(fragColour, 1.0);
+    outColour = vec4(fragColour, 1.0);
 }

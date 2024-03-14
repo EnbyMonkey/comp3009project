@@ -29,9 +29,9 @@ int Control::initOpenGL(int argc, char **argv) {
     int winWidth = 400, winHeight = 400;
     
     glutInit(&argc, argv);
-
+    
     //initialize OpenGLwindow
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
+    glutInitDisplayMode(GLUT_3_2_CORE_PROFILE | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowPosition(posX, posY);
     glutInitWindowSize(winWidth, winHeight);
     windowId = glutCreateWindow("Object in Box with Shadow");
@@ -53,14 +53,16 @@ int Control::initOpenGL(int argc, char **argv) {
     
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     //create menu
-    
-    glewExperimental = GL_TRUE;
+
     GLenum res = glewInit();
     if (res != GLEW_OK) {
         printf("Error - %s \n", glewGetErrorString(res));
         return(-1);
     }
-
+    
+    printf("Renderer: %s \n", glGetString(GL_RENDERER));
+    printf("OpenGL version: %s \n", glGetString(GL_VERSION));
+    printf ("OpenGL shading language version: %s\n", glGetString(GL_SHADING_LANGUAGE_VERSION));
     return 0;
 }
 

@@ -25,13 +25,16 @@ struct Vertex {
         colour = glm::vec4(0, 0, 0, 0);
         normal = glm::vec3(0, 1, 0);
     }
-    Vertex(const glm::vec4& _pos);
+    Vertex(const glm::vec4& _pos) {
+        pos = _pos;
+        colour = glm::vec4(0, 0, 0, 1);
+        normal = glm::vec3(0, 1, 0);
+    }
     Vertex(const glm::vec4 _pos, const glm::vec4 _colour) {
         pos = _pos;
         colour = _colour;
         normal = glm::vec3(0, 1, 0);
     }
-
     Vertex(const glm::vec4 _pos, const glm::vec3 _normal, const glm::vec4 _colour) {
         pos = _pos;
         colour = _colour;
@@ -40,7 +43,7 @@ struct Vertex {
 
 
     glm::vec4 pos;
-    glm::vec3 normal;
+    glm::vec3 normal; //implement these later
     glm::vec4 colour;
 };
 
