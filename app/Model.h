@@ -17,36 +17,25 @@
 #include <GL/glm/glm.hpp>
 #include <GL/glm/gtc/matrix_transform.hpp>
 
-//#include "shader.h"
 
 struct Vertex {
-    Vertex() {
-        pos = glm::vec4(0, 0, 0, 1);
-        colour = glm::vec4(0, 0, 0, 0);
-        normal = glm::vec3(0, 1, 0);
+    Vertex() {}
+    Vertex(const glm::vec4 pos, const glm::vec4 colour) {
+        this->pos = pos;
+        this->colour = colour;
+        this->normal = glm::vec3(0, 1, 0);
     }
-    Vertex(const glm::vec4& _pos) {
-        pos = _pos;
-        colour = glm::vec4(0, 0, 0, 1);
-        normal = glm::vec3(0, 1, 0);
+    Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour) {
+        this->pos = pos;
+        this->colour = colour;
+        this->normal = normal;
     }
-    Vertex(const glm::vec4 _pos, const glm::vec4 _colour) {
-        pos = _pos;
-        colour = _colour;
-        normal = glm::vec3(0, 1, 0);
-    }
-    Vertex(const glm::vec4 _pos, const glm::vec3 _normal, const glm::vec4 _colour) {
-        pos = _pos;
-        colour = _colour;
-        normal = _normal;
-    }
-
 
     glm::vec4 pos;
     glm::vec3 normal; //implement these later
     glm::vec4 colour;
+    //texture here probably
 };
-
 typedef struct Vertex Vertex;
 
 typedef std::vector<Vertex> Vertices;
@@ -55,26 +44,12 @@ typedef std::vector<unsigned int> Indices;
 
 class Model {
 public:
-//	Model(std::string vertexShaderFilePath,
-//		std::string fragmentShaderFilePath,
-//		std::vector<glm::vec3> vertices,
-//		std::vector<glm::vec2> uvs,
-//		std::vector<glm::vec3> normals,
-//		std::vector<unsigned short> indices,
-//		std::vector<glm::vec3> indexed_vertices,
-//		std::vector<glm::vec2> indexed_uvs,
-//		std::vector<glm::vec3> indexed_normals);
 	Model();
 	~Model();
 
 	// methods
-	//virtual void render();
-	//virtual void initGeom();
-	void render(); // return to virtual once we implement child class
-	void initGeom();
-
-	// I copied this from the learn openGL example but I'm not sure we need it, and it's not implemented
-	//void initGeom(std::string vertex_shader, std::string fragment_shader);
+	virtual void render();
+	virtual void initGeom(); //do we need this anymore?
 
 	glm::mat4 getModelMat();
 	
@@ -87,8 +62,6 @@ protected:
     GLuint indVBO;
 
 	Vertices vertices;
-	//impliment uvs later
-
 	Indices indices;
 	//impliment uvs later
 };

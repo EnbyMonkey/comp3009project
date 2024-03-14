@@ -30,6 +30,7 @@
 #define PITCH 2
 #define YAW 3
 
+//here for now for debug
 inline void checkError() {
     int rc = 0;
 

@@ -8,8 +8,9 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
 	unsigned int vertexColourLocation = attribs["vtxColour"];
 	//unsigned int vertexNormalLocation = attribLocations["normal"];
     
+    //define these somewhere? standard for cube
     int vtxNum = 8;
-    int indexNum = vtxNum * vtxNum;
+    int indexNum = 36;
     
     //set vertex info
     //                    position         colour                  normal later
@@ -47,7 +48,6 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
         1, 2, 5,
         2, 6, 5
     };
-    //this->indices.resize(0); //is this needed?
     for (int i = 0; i < indexNum; i++) {
         this->indices.push_back(indices[i]);
     }
@@ -75,7 +75,11 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     glEnableVertexAttribArray(vertexColourLocation);
     glVertexAttribPointer(vertexColourLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, colour));
     
-    //disable
+    //link vertex normals
+    /*glEnableVertexAttribArray(vertexNormalLocation);
+     glVertexAttribPointer(vertexNormalLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));*/
+    
+    //release
     glEnableVertexAttribArray(0);
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -91,7 +95,7 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
 void Cube::render() {
 	glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
-    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, NULL); //use vertex size
+    glDrawElements(GL_TRIANGLES, (int) indices.size(), GL_UNSIGNED_INT, NULL);
     
     glBindVertexArray(0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);

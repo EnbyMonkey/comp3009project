@@ -25,13 +25,13 @@ Control::~Control() {} // need to implement
 int Control::initOpenGL(int argc, char **argv) {
     //set window position & size
     int windowId;
-    int posX = 100, posY = 100;
+    int posX = 100, posY = 100; //put this in defs.h
     int winWidth = 400, winHeight = 400;
     
     glutInit(&argc, argv);
     
     //initialize OpenGLwindow
-    glutInitDisplayMode(GLUT_3_2_CORE_PROFILE | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
+    glutInitDisplayMode(GLUT_3_2_CORE_PROFILE | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); //upgrade version for Mac
     glutInitWindowPosition(posX, posY);
     glutInitWindowSize(winWidth, winHeight);
     windowId = glutCreateWindow("Object in Box with Shadow");
@@ -165,6 +165,7 @@ void Control::keyboardCB(unsigned char key, int x, int y) { control->keyboard(ke
 void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboard(key, x, y); }
 
 
+
 /************************************************************/
 
 /**
@@ -184,7 +185,7 @@ void Control::render() {
 
     //render objects
     shader->use();
-    shader->setMat4("vpMat", mvpMat);
+    shader->setMat4("mvpMat", mvpMat);
     testObj->render();
 
     glutSwapBuffers();
@@ -267,7 +268,7 @@ void Control::keyboard(unsigned char key, int x, int y) {
         cam->move(DOWN, 5);
         break;
     case 'z':
-        cam->zoomIn();
+        cam->zoomIn(); //change these to gen
         break;
     case 'Z':
         cam->zoomOut();
