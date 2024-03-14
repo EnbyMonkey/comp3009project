@@ -11,6 +11,8 @@
 #include "GL/glut.h"
 #endif
 
+#include "defs.h"
+
 #include <string>
 #include <vector>
 

@@ -1,5 +1,4 @@
 #pragma once
-#include "defs.h"
 #include "Model.h"
 
 class Cube : public Model {

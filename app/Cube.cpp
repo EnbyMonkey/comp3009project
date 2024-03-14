@@ -8,10 +8,6 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
 	unsigned int vertexColourLocation = attribs["vtxColour"];
 	//unsigned int vertexNormalLocation = attribLocations["normal"];
     
-    //define these somewhere? standard for cube
-    int vtxNum = 8;
-    int indexNum = 36;
-    
     //set vertex info
     //                    position         colour                  normal later
     Vertex vertices[] = {{{-1, -1, -1, 1}, {0.25, 0.25, 0.75, 1}},
@@ -23,7 +19,7 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
                          {{ 1,  1,  1, 1}, {0.05, 0.25, 0.85, 1}},
                          {{-1,  1,  1, 1}, {0.05, 1.00, 1.00, 1}}
      };
-    for (int i = 0; i < vtxNum; i++) {
+    for (int i = 0; i < std::size(vertices); i++) {
         this->vertices.push_back(vertices[i]);
     }
     
@@ -48,7 +44,7 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
         1, 2, 5,
         2, 6, 5
     };
-    for (int i = 0; i < indexNum; i++) {
+    for (int i = 0; i < std::size(indices); i++) {
         this->indices.push_back(indices[i]);
     }
 
@@ -60,12 +56,12 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     //fill vertices buffer
     glGenBuffers(1, &vtxVBO);
     glBindBuffer(GL_ARRAY_BUFFER, vtxVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * vtxNum, (void *) this->vertices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * this->vertices.size(), (void *) this->vertices.data(), GL_STATIC_DRAW);
     
     //fill indices buffer
     glGenBuffers(1, &indVBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * indexNum, (void *) this->indices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) *  this->indices.size(), (void *) this->indices.data(), GL_STATIC_DRAW);
     
     //link vertex position
     glEnableVertexAttribArray(vertexPositionLocation);
