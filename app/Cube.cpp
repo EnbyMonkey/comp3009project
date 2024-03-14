@@ -13,14 +13,14 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     
     //set vertex info
     //                    position         colour                  normal later
-    Vertex vertices[] = {{{-1, -1, -1, 1}, {0.95, 0.25, 0.25, 1}},
-                         {{ 1, -1, -1, 1}, {0.75, 0.75, 0.75, 1}},
-                         {{ 1, -1,  1, 1}, {0.95, 0.25, 0.25, 1}},
-                         {{-1, -1,  1, 1}, {0.95, 0.75, 0.75, 1}},
-                         {{-1,  1, -1, 1}, {0.95, 0.25, 0.25, 1}},
-                         {{ 1,  1, -1, 1}, {0.95, 0.75, 0.75, 1}},
-                         {{ 1,  1,  1, 1}, {0.95, 0.25, 0.25, 1}},
-                         {{-1,  1,  1, 1}, {0.95, 0.75, 0.75, 1}}
+    Vertex vertices[] = {{{-1, -1, -1, 1}, {0.25, 0.25, 0.75, 1}},
+                         {{ 1, -1, -1, 1}, {0.25, 0.75, 0.75, 1}},
+                         {{ 1, -1,  1, 1}, {0.75, 0.25, 0.75, 1}},
+                         {{-1, -1,  1, 1}, {0.75, 0.75, 0.25, 1}},
+                         {{-1,  1, -1, 1}, {0.75, 0.25, 0.55, 1}},
+                         {{ 1,  1, -1, 1}, {0.05, 0.85, 0.25, 1}},
+                         {{ 1,  1,  1, 1}, {0.05, 0.25, 0.85, 1}},
+                         {{-1,  1,  1, 1}, {0.05, 1.00, 1.00, 1}}
      };
     for (int i = 0; i < vtxNum; i++) {
         this->vertices.push_back(vertices[i]);
@@ -47,7 +47,7 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
         1, 2, 5,
         2, 6, 5
     };
-    this->indices.resize(0); //is this needed?
+    //this->indices.resize(0); //is this needed?
     for (int i = 0; i < indexNum; i++) {
         this->indices.push_back(indices[i]);
     }
@@ -60,12 +60,12 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     //fill vertices buffer
     glGenBuffers(1, &vtxVBO);
     glBindBuffer(GL_ARRAY_BUFFER, vtxVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(this->vertices), (void *) this->vertices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * vtxNum, (void *) this->vertices.data(), GL_STATIC_DRAW);
     
     //fill indices buffer
     glGenBuffers(1, &indVBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(this->indices), (void *) this->indices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * indexNum, (void *) this->indices.data(), GL_STATIC_DRAW);
     
     //link vertex position
     glEnableVertexAttribArray(vertexPositionLocation);
@@ -91,7 +91,8 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
 void Cube::render() {
 	glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
-    glDrawElements(GL_TRIANGLES, 8, GL_UNSIGNED_INT, NULL); //use vertex size
-	glBindVertexArray(0);
+    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, NULL); //use vertex size
+    
+    glBindVertexArray(0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }

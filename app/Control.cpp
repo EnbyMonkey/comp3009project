@@ -60,9 +60,6 @@ int Control::initOpenGL(int argc, char **argv) {
         return(-1);
     }
     
-    printf("Renderer: %s \n", glGetString(GL_RENDERER));
-    printf("OpenGL version: %s \n", glGetString(GL_VERSION));
-    printf ("OpenGL shading language version: %s\n", glGetString(GL_SHADING_LANGUAGE_VERSION));
     return 0;
 }
 
