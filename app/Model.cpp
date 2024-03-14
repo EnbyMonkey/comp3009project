@@ -29,29 +29,39 @@ Model::~Model() {}
 
 // move implementation to child
 void Model::render() {
-    glBindVertexArray(cubeVAO);
-    glDrawArrays(GL_TRIANGLES, 0, 36); //use vertex size
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
+    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, NULL); //use vertex size
     glBindVertexArray(0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
 // move implementation to child
 // move to constructor
 void Model::initGeom() {
+    int vtxNum = 8;
+    int indexNum = vtxNum * vtxNum;
+    //TEMP until child
+    GLuint positionLoc = 0;
+    GLuint colourLoc = 1;
+    
     //set vertex info
     
     //                     position         colour                  normal here later
-    Vertex vertices[8] = {{{-1, -1, -1, 1}, {0.25, 0.25, 0.25, 1}},
-                          {{ 1, -1, -1, 1}, {0.75, 0.75, 0.75, 1}},
-                          {{ 1, -1,  1, 1}, {0.25, 0.25, 0.25, 1}},
-                          {{-1, -1,  1, 1}, {0.75, 0.75, 0.75, 1}},
-                          {{-1,  1, -1, 1}, {0.25, 0.25, 0.25, 1}},
-                          {{ 1,  1, -1, 1}, {0.75, 0.75, 0.75, 1}},
-                          {{ 1,  1,  1, 1}, {0.25, 0.25, 0.25, 1}},
-                          {{-1,  1,  1, 1}, {0.75, 0.75, 0.75, 1}}
+    Vertex vertices[] = {{{-1, -1, -1, 1}, {0.25, 0.25, 0.25, 1}},
+                         {{ 1, -1, -1, 1}, {0.75, 0.75, 0.75, 1}},
+                         {{ 1, -1,  1, 1}, {0.25, 0.25, 0.25, 1}},
+                         {{-1, -1,  1, 1}, {0.75, 0.75, 0.75, 1}},
+                         {{-1,  1, -1, 1}, {0.25, 0.25, 0.25, 1}},
+                         {{ 1,  1, -1, 1}, {0.75, 0.75, 0.75, 1}},
+                         {{ 1,  1,  1, 1}, {0.25, 0.25, 0.25, 1}},
+                         {{-1,  1,  1, 1}, {0.75, 0.75, 0.75, 1}}
      };
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < vtxNum; i++) {
         this->vertices.push_back(vertices[i]);
     }
+    
+    //create index info
     int indices[] = {
         // front face
         0, 1, 4,
@@ -72,27 +82,38 @@ void Model::initGeom() {
         1, 2, 5,
         2, 6, 5
     };
-    for (int i = 0; i < 36; i++) {
+    for (int i = 0; i < indexNum; i++) {
         this->indices.push_back(indices[i]);
     }
 
-    glGenVertexArrays(1, &cubeVAO);
-    glGenBuffers(1, &cubeVBO);
-    // fill buffer
-    glBindBuffer(GL_ARRAY_BUFFER, cubeVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    // link vertex attributes
-    glBindVertexArray(cubeVAO);
+    //set vao
+    glGenVertexArrays(1, &VAO);
+    glBindVertexArray(VAO);
+    
+    //fill indices buffer
+    glGenBuffers(1, &indVBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(this->indices), (void *) this->indices.data(), GL_STATIC_DRAW);
+    
+    //fill vertex buffer
+    glGenBuffers(1, &vtxVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, vtxVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(this->vertices), (void *) this->vertices.data(), GL_STATIC_DRAW);
+    
+    //link vertex position
+    glEnableVertexAttribArray(positionLoc);
+    glVertexAttribPointer(positionLoc, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, pos));
+    
+    //link vertex colour
+    glEnableVertexAttribArray(colourLoc);
+    glVertexAttribPointer(colourLoc, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, colour));
+    
+    //disable
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    // glVertexAttribPointer(positionLoc, 4, GL_FLOAT, GL_FALSE, sizeof(myVertex), (void*)offsetof(myVertex, v));
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
-
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    
+    
     // set initial model transformation
     glm::mat4 scaleMat = glm::mat4(1);
     modelMat = glm::scale(scaleMat, glm::vec3(10, 10, 10)) * modelMat;

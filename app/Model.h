@@ -79,8 +79,9 @@ public:
 protected:
 	glm::mat4 modelMat;
 
-	GLuint cubeVAO; // move to child
-	GLuint cubeVBO; // move to child
+	GLuint VAO;
+	GLuint vtxVBO;
+    GLuint indVBO;
 
 	Vertices vertices;
 	//std::vector<glm::vec2> uvs; //impliment uvs later
