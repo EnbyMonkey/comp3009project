@@ -13,6 +13,8 @@
 #include <GL/glm/glm.hpp>
 #include <GL/glm/gtc/matrix_transform.hpp>
 
+#include "defs.h"
+
 class Shader {
 public:
 	// constructor
@@ -23,6 +25,7 @@ public:
 	
 	// methods
 	void use(); // glUseProgram(shaderProgramID);
+	std::map<std::string, GLuint> getAttribLocations(); // return the location id associated to the given name
 	// TODO: create setters for uniforms, to avoid needing to reference ID outside of Shader class
 	// eg void setLight()
 	// the opengl example uses setBool, setInt, setFloat, with input params std::string name, value
@@ -31,6 +34,7 @@ public:
 	
 	// attributes
 	GLuint shaderProgramID;
+
 };
 
 #endif // !SHADER_H

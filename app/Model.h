@@ -84,12 +84,10 @@ protected:
     GLuint indVBO;
 
 	Vertices vertices;
-	//std::vector<glm::vec2> uvs; //impliment uvs later
-	//bool res = loadOBJ("suzanne.obj", vertices, uvs, normals);
+	//impliment uvs later
 
 	Indices indices;
-	//td::vector<glm::vec2> indexed_uvs; //impliment uvs later
-	//indexVBO(vertices, uvs, normals, indices, indexed_vertices, indexed_uvs, indexed_normals);
+	//impliment uvs later
 };
 
 

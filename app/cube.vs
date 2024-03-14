@@ -2,12 +2,12 @@
 
 uniform mat4 vpMat;
 
-attribute vec3 aPos;
-//attribute vec3 aColor;
+attribute vec3 vtxPos;
+attribute vec3 vtxColour;
 
-varying vec3 ourColor; // output a color to the fragment shader
+varying vec3 fragColour; // output a color to the fragment shader
 
 void main() {
-    gl_Position = vpMat*vec4(aPos, 1.0);
-    ourColor = vec3(0.5, 0, 0);
+    gl_Position = vpMat*vec4(vtxPos, 1.0);
+    fragColour = vtxColour;
 }
