@@ -4,10 +4,6 @@ Cube::Cube() {}
 Cube::~Cube() {}
 
 Cube::Cube(std::map<std::string, GLuint> attribs) {
-	unsigned int vertexPositionLocation = attribs["vtxPos"];
-	unsigned int vertexColourLocation = attribs["vtxColour"];
-	//unsigned int vertexNormalLocation = attribLocations["normal"];
-    
     //set vertex info
     //                    position         colour                  normal later
     Vertex vertices[] = {{{-1, -1, -1, 1}, {0.25, 0.25, 0.75, 1}},
@@ -47,52 +43,13 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     for (int i = 0; i < std::size(indices); i++) {
         this->indices.push_back(indices[i]);
     }
-
-    //feel like this part is the same for all models. move to parent?
-    //set vao
-    glGenVertexArrays(1, &VAO);
-    glBindVertexArray(VAO);
     
-    //fill vertices buffer
-    glGenBuffers(1, &vtxVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, vtxVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * this->vertices.size(), (void *) this->vertices.data(), GL_STATIC_DRAW);
-    
-    //fill indices buffer
-    glGenBuffers(1, &indVBO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) *  this->indices.size(), (void *) this->indices.data(), GL_STATIC_DRAW);
-    
-    //link vertex position
-    glEnableVertexAttribArray(vertexPositionLocation);
-    glVertexAttribPointer(vertexPositionLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, pos));
-    
-    //link vertex colour
-    glEnableVertexAttribArray(vertexColourLocation);
-    glVertexAttribPointer(vertexColourLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, colour));
-    
-    //link vertex normals
-    /*glEnableVertexAttribArray(vertexNormalLocation);
-     glVertexAttribPointer(vertexNormalLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));*/
-    
-    //release
-    glEnableVertexAttribArray(0);
-    glBindVertexArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    checkError();
-    
+    //send the vertex & index info to buffers
+    initBuffers(attribs);
     
     // set initial model transformation
     glm::mat4 scaleMat = glm::mat4(1);
     modelMat = glm::scale(scaleMat, glm::vec3(10, 10, 10)) * modelMat;
 }
 
-void Cube::render() {
-	glBindVertexArray(VAO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indVBO);
-    glDrawElements(GL_TRIANGLES, (int) indices.size(), GL_UNSIGNED_INT, NULL);
-    
-    glBindVertexArray(0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-}
+void Cube::render() { Model::render(); }

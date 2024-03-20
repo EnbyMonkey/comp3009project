@@ -51,7 +51,7 @@ public:
 
 	// methods
 	virtual void render();
-	virtual void initGeom(); //do we need this anymore?
+	void initBuffers(std::map<std::string, unsigned int> attribs);
 
 	glm::mat4 getModelMat();
 	
