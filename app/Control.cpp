@@ -31,7 +31,7 @@ int Control::initOpenGL(int argc, char **argv) {
     glutInit(&argc, argv);
     
     //initialize OpenGLwindow
-    glutInitDisplayMode(GLUT_3_2_CORE_PROFILE | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); //upgrade version for Mac
+    glutInitDisplayMode(UPGRADE_GL | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); 
     glutInitWindowPosition(posX, posY);
     glutInitWindowSize(winWidth, winHeight);
     windowId = glutCreateWindow("Object in Box with Shadow");

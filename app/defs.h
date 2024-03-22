@@ -2,12 +2,14 @@
 #define defs_h
 
 #ifdef __APPLE__
-#define GL_SILENCE_DEPRECATION
-#include "GL/glew.h"
-#include <GLUT/glut.h>
+    #define UPGRADE_GL GLUT_3_2_CORE_PROFILE
+    #define GL_SILENCE_DEPRECATION
+    #include "GL/glew.h"
+    #include <GLUT/glut.h>
 #else
-#include "GL/glew.h"
-#include "GL/glut.h"
+    #define UPGRADE_GL 0
+    #include "GL/glew.h"
+    #include "GL/glut.h"
 #endif
 
 #include <stdio.h>
