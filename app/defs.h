@@ -16,6 +16,9 @@
 #include <string>
 #include <map>
 
+#include "GL/glm/glm.hpp"
+#include "GL/glm/gtc/matrix_transform.hpp"
+#include "GL/glm/gtx/rotate_vector.hpp"
 
 // should also define window size here
 // perspective here

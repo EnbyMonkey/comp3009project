@@ -10,8 +10,6 @@
 #include <sstream>
 #include <iostream>
 
-#include <GL/glm/glm.hpp>
-#include <GL/glm/gtc/matrix_transform.hpp>
 
 #include "defs.h"
 

@@ -16,8 +16,6 @@
 #include <string>
 #include <vector>
 
-#include <GL/glm/glm.hpp>
-#include <GL/glm/gtc/matrix_transform.hpp>
 
 
 struct Vertex {
@@ -66,6 +64,8 @@ protected:
 	Vertices vertices;
 	Indices indices;
 	//impliment uvs later
+    
+    //add material here
 };
 
 
