@@ -6,6 +6,7 @@ Light::Light(glm::vec3 position, glm::vec3 colour,  glm::vec3 ambient, float spe
     lightData.colour = colour;
     lightData.ambient = ambient;
     lightData.specular = specular;
+    on = true;
 }
 
 /** Deconstructor **/
