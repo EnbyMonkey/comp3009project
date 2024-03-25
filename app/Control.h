@@ -50,6 +50,7 @@ private:
     int timer(int operation);
     
     void loadLights();
+    void loadMaterial(Model *model);
 };
 
 

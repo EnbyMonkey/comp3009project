@@ -4,18 +4,18 @@
 
 // this header is the intellectual property of me.
 
-#include "GL/glew.h"
-#ifdef __APPLE__
-#include <GLUT/glut.h>
-#else
-#include "GL/glut.h"
-#endif
-
 #include "defs.h"
 
-#include <string>
 #include <vector>
 
+
+struct material {
+    glm::vec3 ambient;
+    glm::vec3 diffuse;
+    glm::vec3 specular;
+    glm::vec3 radiation;
+};
+typedef struct material material;
 
 
 struct Vertex {
@@ -52,10 +52,12 @@ public:
 	void initBuffers(std::map<std::string, unsigned int> attribs);
 
 	glm::mat4 getModelMat();
+    struct material getMaterial();
 	
 
 protected:
 	glm::mat4 modelMat;
+    struct material material;
 
 	GLuint VAO;
 	GLuint vtxVBO;

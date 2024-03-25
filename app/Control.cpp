@@ -194,6 +194,8 @@ void Control::render() {
     shader->setMat4("vpMat", vpMat);
     shader->setMat4("modelMat", modelMat);
     loadLights(); //send light attributes
+    //change so we only send material once
+    loadMaterial(testObj);
     testObj->render();
 
     glutSwapBuffers();
@@ -211,6 +213,20 @@ void Control::loadLights() {
     shader->setVec3("light.colour", lightData.colour);
     shader->setVec3("light.ambient", lightData.ambient);
     shader->setFloat("light.specular", lightData.specular);
+}
+
+
+/**
+ * Send object material attributes to shader
+ */
+void Control::loadMaterial(Model *model) {
+    struct material material;
+    material = model->getMaterial();
+    
+    shader->setVec3("material.ambient", material.ambient);
+    shader->setVec3("material.diffuse", material.diffuse);
+    shader->setVec3("material.specular", material.specular);
+    shader->setVec3("material.radiation", material.radiation);
 }
 
 

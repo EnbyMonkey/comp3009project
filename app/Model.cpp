@@ -50,6 +50,10 @@ void Model::initBuffers(std::map<std::string, unsigned int> attribs) {
 }
 
 
+struct material Model::getMaterial() {
+    return material;
+}
+
 /**
 * Render the model using triangles via indicies
 */
