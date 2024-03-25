@@ -9,7 +9,8 @@ struct pointLight {
     glm::vec3 colour;
     glm::vec3 ambient;
     float specular;
-} pointLight;
+};
+typedef struct pointLight pointLight;
 
 
 class Light {
