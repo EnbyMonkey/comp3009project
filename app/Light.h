@@ -1,5 +1,6 @@
-#ifndef Light_hpp
-#define Light_hpp
+#pragma once
+#ifndef Light_h
+#define Light_h
 
 #include "defs.h"
 
@@ -24,8 +25,6 @@ public:
     
 private:
     struct pointLight lightData;
-    //attenuation maybe
-    
     bool on;
 };
 

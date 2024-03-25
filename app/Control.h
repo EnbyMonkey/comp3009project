@@ -4,6 +4,7 @@
 
 #include "defs.h"
 #include "Camera.h"
+#include "Light.h"
 #include "Cube.h"
 #include "Shader.h"
 
@@ -32,6 +33,7 @@ private:
     static Control* control;
     
     Camera* cam;
+    Light* light;
     Shader* shader;
 
     // models

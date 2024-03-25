@@ -1,4 +1,6 @@
 #pragma once
+#ifndef Camera_h
+#define Camera_h
 #include "defs.h"
 
 class Camera {
@@ -46,3 +48,5 @@ private:
     
     void updateViewMat();
 };
+
+#endif

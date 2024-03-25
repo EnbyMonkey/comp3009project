@@ -70,6 +70,9 @@ int Control::initOpenGL(int argc, char **argv) {
 int Control::init() {
     //create shader
     shader = new Shader("cube.vs", "cube.fs");
+    
+    //create light
+    //light = new Light(glm::vec3(1000, 10, 50), glm::vec3(1.0, 1.0, 1.0), glm::vec3(0.3, 0.2, 0.2), 40);
 
     //init geoms of all models
     testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff

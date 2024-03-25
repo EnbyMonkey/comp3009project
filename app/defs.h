@@ -1,3 +1,4 @@
+#pragma once
 #ifndef defs_h
 #define defs_h
 
