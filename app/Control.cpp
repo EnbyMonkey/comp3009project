@@ -72,7 +72,7 @@ int Control::init() {
     shader = new Shader("cube.vs", "cube.fs");
     
     //create light
-    //light = new Light(glm::vec3(1000, 10, 50), glm::vec3(1.0, 1.0, 1.0), glm::vec3(0.3, 0.2, 0.2), 40);
+    light = new Light(glm::vec3(500, 10, 500), glm::vec3(1.0, 1.0, 1.0), glm::vec3(0.3, 0.2, 0.2), 40);
 
     //init geoms of all models
     testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
@@ -175,23 +175,42 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
  * Display the current window
  */
 void Control::render() {
-    glm::mat4 modelMat, viewMat, projMat, mvpMat;
+    glm::mat4 modelMat, viewMat, projMat, vpMat;
+    glm::vec3 viewPos;
 
     //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     //get the view and projection matrices
+    viewPos = cam->getPosition();
     projMat = cam->getProjectionMatrix(NULL);
     viewMat = cam->getViewMatrix(NULL);
     modelMat = testObj->getModelMat();
-    mvpMat = projMat * viewMat * modelMat;
-
+    vpMat = projMat * viewMat;
+    
     //render objects
     shader->use();
-    shader->setMat4("mvpMat", mvpMat);
+    shader->setVec3("viewPos", viewPos);
+    shader->setMat4("vpMat", vpMat);
+    shader->setMat4("modelMat", modelMat);
+    loadLights(); //send light attributes
     testObj->render();
 
     glutSwapBuffers();
+}
+
+
+/**
+ * Send light attributes to shader
+ */
+void Control::loadLights() {
+    struct pointLight lightData;
+    lightData = light->getLightInfo();
+    
+    shader->setVec3("light.position", lightData.position);
+    shader->setVec3("light.colour", lightData.colour);
+    shader->setVec3("light.ambient", lightData.ambient);
+    shader->setFloat("light.specular", lightData.specular);
 }
 
 

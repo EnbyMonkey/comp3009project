@@ -48,6 +48,8 @@ private:
     void passiveMouse(int x, int y); //movement when none
 
     int timer(int operation);
+    
+    void loadLights();
 };
 
 

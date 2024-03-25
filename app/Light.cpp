@@ -41,5 +41,6 @@ void Light::setColour(glm::vec3 colour) {
  *    a struct containing the light's attributes
  */
 struct pointLight Light::getLightInfo() {
+    //if off
     return lightData;
 }

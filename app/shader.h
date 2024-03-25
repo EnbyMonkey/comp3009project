@@ -29,6 +29,8 @@ public:
 	// the opengl example uses setBool, setInt, setFloat, with input params std::string name, value
 	// So you put in the name of the uniform you want to set, and the value
 	void setMat4(const std::string& name, const glm::mat4& mat);
+    void setVec3(const std::string& name, const glm::vec3& vec);
+    void setFloat(const std::string& name, const float num);
 	
 	// attributes
 	GLuint shaderProgramID;

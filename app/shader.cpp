@@ -121,3 +121,11 @@ std::map<std::string, GLuint> Shader::getAttribLocations() {
 void Shader::setMat4(const std::string& name, const glm::mat4& mat) {
 	glUniformMatrix4fv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
+
+void Shader::setVec3(const std::string& name, const glm::vec3& vec) {
+    glUniform3fv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, (float*)&vec);
+}
+
+void Shader::setFloat(const std::string& name, const float num) {
+    glGetUniformfv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, (float*)&num);
+}
