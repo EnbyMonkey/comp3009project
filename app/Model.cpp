@@ -13,7 +13,7 @@ Model::~Model() {}
 void Model::initBuffers(std::map<std::string, unsigned int> attribs) {
     unsigned int vertexPositionLocation = attribs["vtxPos"]; //could define these strings somewhere maybe?
     unsigned int vertexColourLocation = attribs["vtxColour"];
-    //unsigned int vertexNormalLocation = attribLocations["normal"];
+    unsigned int vertexNormalLocation = attribs["vtxNormal"];
     
     //set vao
     glGenVertexArrays(1, &VAO);
@@ -38,8 +38,8 @@ void Model::initBuffers(std::map<std::string, unsigned int> attribs) {
     glVertexAttribPointer(vertexColourLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, colour));
     
     //link vertex normals
-    /*glEnableVertexAttribArray(vertexNormalLocation);
-     glVertexAttribPointer(vertexNormalLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));*/
+    glEnableVertexAttribArray(vertexNormalLocation);
+     glVertexAttribPointer(vertexNormalLocation, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
     
     //release
     glEnableVertexAttribArray(0);

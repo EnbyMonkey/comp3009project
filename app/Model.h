@@ -23,7 +23,7 @@ struct Vertex {
     Vertex(const glm::vec4 pos, const glm::vec4 colour) {
         this->pos = pos;
         this->colour = colour;
-        this->normal = glm::vec3(0, 1, 0);
+        this->normal = glm::vec3(0, 0, 0);
     }
     Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour) {
         this->pos = pos;
