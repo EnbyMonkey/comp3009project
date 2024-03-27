@@ -33,26 +33,28 @@ void main() {
     // compute light stuff
 
     // ambient
-    vec3 ambient = light.ambient * frag.colour;
+    vec3 ambient = light.ambient * material.ambient * light.colour;
 
     // diffuse
     vec3 lightDir = normalize(light.position - frag.position);
     vec3 normal = normalize(frag.normal);
-    float diff = max(dot(lightDir, normal), 0.0);
-    vec3 diffuse = diff * frag.colour;
+    float diff = max(dot(lightDir, normal), 0);
+    vec3 diffuse = diff * material.diffuse * light.colour;
 
     // specular
     vec3 viewDir = normalize(viewPos - frag.position);
     vec3 reflectDir = reflect(-lightDir, normal);
-    float spec = 0.0;
+    float spec = 0;
 
     // half-vector
     vec3 halfwayDir = normalize(lightDir + viewDir);  
-    spec = pow(max(dot(normal, halfwayDir), 0.0), light.specular);
-
-    // 
-    vec3 specular = light.colour * spec;
-    colour = vec4(ambient + diffuse + specular, 1.0);
+    spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
+    
+    vec3 specular = material.specular * spec * light.colour ;
+    
+    // final colour value
+    colour = vec4(ambient + diffuse + specular, 1);
+    colour *= vec4(frag.colour, 1);
 }
 
 

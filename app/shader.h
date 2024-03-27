@@ -3,15 +3,12 @@
 #ifndef SHADER_H
 #define SHADER_H
 
-#include <GL/glew.h>
-
-#include <string>
 #include <fstream>
 #include <sstream>
 #include <iostream>
 
-
 #include "defs.h"
+
 
 class Shader {
 public:
@@ -31,7 +28,7 @@ public:
 	void setMat4(const std::string& name, const glm::mat4& mat);
     void setVec3(const std::string& name, const glm::vec3& vec);
     void setFloat(const std::string& name, const float num);
-	
+    int printShaderStatus(void); //temp
 	// attributes
 	GLuint shaderProgramID;
 

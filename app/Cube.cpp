@@ -5,7 +5,7 @@ Cube::~Cube() {}
 
 Cube::Cube(std::map<std::string, GLuint> attribs) {
     //set vertex info
-    //                    position         colour                  normal later
+    //                    position         colour
     Vertex vertices[] = {{{-1, -1,  1, 1}, {0.25, 0.25, 0.75, 1}},
                          {{ 1, -1,  1, 1}, {0.25, 0.75, 0.75, 1}},
                          {{ 1,  1,  1, 1}, {0.75, 0.25, 0.75, 1}},
@@ -44,23 +44,28 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
         this->indices.push_back(indices[i]);
     }
     
+    
+    /* calculate normal for the first triangle of each face
+       and add it to the adjacent vertices' normals */
     for(int i = 0; i < this->indices.size(); i += 6) {
-        glm::vec4 v1 = this->vertices[indices[i]].pos;
-        glm::vec4 v2 = this->vertices[indices[i + 1]].pos;
-        glm::vec4 v3 = this->vertices[indices[i + 2]].pos;
+        Vertex* v[3];
         
-        glm::vec4 e1 = v2 - v1;
-        glm::vec4 e2 = v3 - v2;
+        for(int j = 0; j < 3; j++) {
+            v[j] = &this->vertices[indices[i + j]];
+        }
+        
+        //get two edges of triangle to cross product
+        glm::vec4 e1 = v[1]->pos - v[0]->pos;
+        glm::vec4 e2 = v[2]->pos - v[1]->pos;
         
         glm::vec3 norm = glm::cross(glm::vec3(e1), glm::vec3(e2));
         norm = glm::normalize(norm);
-        //double check direction is correct
         
-        this->vertices[indices[i]].normal += norm;
-        this->vertices[indices[i + 1]].normal += norm;
-        this->vertices[indices[i + 2]].normal += norm;
+        //add face normal to relavent vertices
+        for(int j = 0; j < 3; j++) { v[j]->normal += norm; }
     }
     
+
     //set material
     material.ambient = glm::vec3(0.2, 0.2, 0.2);
     material.diffuse = glm::vec3(0.75, 0.75, 0.75);

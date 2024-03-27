@@ -15,13 +15,26 @@ out fragmentAttributes {
     //vec2 texture;
 } frag;
 
-out vec3 fragColour; // output a color to the fragment shader
 
 void main() {
-    gl_Position = vpMat * modelMat * vec4(vtxPos, 1.0);
+    mat4 m;
+    m = transpose(inverse(modelMat));
+    vec3 n = normalize(vtxNormal);
+    
+    frag.normal = n;
+    frag.normal = normalize((m * vec4(n, 0)).xyz);
+    
+    gl_Position = modelMat * vec4(vtxPos, 1);
+    frag.position = gl_Position.xyz;
+    gl_Position = vpMat * gl_Position;
+    
+    frag.colour = vtxColour;
+    
+    /*gl_Position = vpMat * modelMat * vec4(vtxPos, 1.0);
     
     frag.position = gl_Position.xyz;
     frag.colour = vtxColour;
-    frag.normal = vtxNormal;
+    frag.normal = vtxNormal;*/
+    
     //frag.texture = vtxTextureCoordinates;
 }

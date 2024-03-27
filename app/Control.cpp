@@ -38,9 +38,10 @@ int Control::initOpenGL(int argc, char **argv) {
 
     glClearColor(1.0, 1.0, 1.0, 1.0);
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
     glEnable(GL_CULL_FACE);
+    glFrontFace(GL_CCW);
     glCullFace(GL_BACK);
-    glDisable(GL_CULL_FACE);
     
     //setup callbacks
     glutDisplayFunc(Control::renderCB);
@@ -72,7 +73,7 @@ int Control::init() {
     shader = new Shader("cube.vs", "cube.fs");
     
     //create light
-    light = new Light(glm::vec3(500, 10, 500), glm::vec3(1.0, 1.0, 1.0), glm::vec3(0.3, 0.2, 0.2), 40);
+    light = new Light(glm::vec3(500, 100, 0), glm::vec3(1.0, 1.0, 1.0), glm::vec3(0.3, 0.2, 0.2), 40);
 
     //init geoms of all models
     testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
@@ -197,6 +198,9 @@ void Control::render() {
     //change so we only send material once
     loadMaterial(testObj);
     testObj->render();
+    
+    shader->printShaderStatus();
+    checkError();
 
     glutSwapBuffers();
 }
