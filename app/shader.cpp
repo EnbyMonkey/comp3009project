@@ -127,7 +127,7 @@ void Shader::setVec3(const std::string& name, const glm::vec3& vec) {
 }
 
 void Shader::setFloat(const std::string& name, const float num) {
-    glGetUniformfv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, (float*)&num);
+    glUniform1fv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, (float*)&num);
 }
 
 

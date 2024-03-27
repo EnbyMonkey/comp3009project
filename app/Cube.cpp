@@ -67,10 +67,10 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     
 
     //set material
-    material.ambient = glm::vec3(0.2, 0.2, 0.2);
-    material.diffuse = glm::vec3(0.75, 0.75, 0.75);
-    material.specular = glm::vec3(0.8, 0.8, 0.8);
-    material.radiation = glm::vec3(0.5, 0.5, 0.5);
+    material.ambient = 0.2;
+    material.diffuse = 0.75;
+    material.specular = 0.8;
+    material.radiation = 0.5;
     
     //send the vertex & index info to buffers
     initBuffers(attribs);

@@ -10,10 +10,10 @@
 
 
 struct material {
-    glm::vec3 ambient;
-    glm::vec3 diffuse;
-    glm::vec3 specular;
-    glm::vec3 radiation;
+    float ambient;
+    float diffuse;
+    float specular;
+    float radiation;
 };
 typedef struct material material;
 

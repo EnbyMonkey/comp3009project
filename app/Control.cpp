@@ -73,7 +73,7 @@ int Control::init() {
     shader = new Shader("cube.vs", "cube.fs");
     
     //create light
-    light = new Light(glm::vec3(500, 100, 0), glm::vec3(1.0, 1.0, 1.0), glm::vec3(0.3, 0.2, 0.2), 40);
+    light = new Light(glm::vec3(30, 30, 200), 0.25, 40);
 
     //init geoms of all models
     testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
@@ -214,8 +214,7 @@ void Control::loadLights() {
     lightData = light->getLightInfo();
     
     shader->setVec3("light.position", lightData.position);
-    shader->setVec3("light.colour", lightData.colour);
-    shader->setVec3("light.ambient", lightData.ambient);
+    shader->setFloat("light.ambient", lightData.ambient);
     shader->setFloat("light.specular", lightData.specular);
 }
 
@@ -227,10 +226,10 @@ void Control::loadMaterial(Model *model) {
     struct material material;
     material = model->getMaterial();
     
-    shader->setVec3("material.ambient", material.ambient);
-    shader->setVec3("material.diffuse", material.diffuse);
-    shader->setVec3("material.specular", material.specular);
-    shader->setVec3("material.radiation", material.radiation);
+    shader->setFloat("material.ambient", material.ambient);
+    shader->setFloat("material.diffuse", material.diffuse);
+    shader->setFloat("material.specular", material.specular);
+    shader->setFloat("material.radiation", material.radiation);
 }
 
 
