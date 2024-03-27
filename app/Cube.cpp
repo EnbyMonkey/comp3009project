@@ -6,14 +6,14 @@ Cube::~Cube() {}
 Cube::Cube(std::map<std::string, GLuint> attribs) {
     //set vertex info
     //                    position         colour
-    Vertex vertices[] = {{{-1, -1,  1, 1}, {0.25, 0.25, 0.75, 1}},
-                         {{ 1, -1,  1, 1}, {0.25, 0.75, 0.75, 1}},
-                         {{ 1,  1,  1, 1}, {0.75, 0.25, 0.75, 1}},
-                         {{-1,  1,  1, 1}, {0.75, 0.75, 0.25, 1}},
-                         {{-1, -1, -1, 1}, {0.75, 0.25, 0.55, 1}},
-                         {{ 1, -1, -1, 1}, {0.05, 0.85, 0.25, 1}},
-                         {{ 1,  1, -1, 1}, {0.05, 0.25, 0.85, 1}},
-                         {{-1,  1, -1, 1}, {0.05, 1.00, 1.00, 1}}
+    Vertex vertices[] = {{{-1, -1,  1, 1}, {1, 0.8, 0, 1}},
+                         {{ 1, -1,  1, 1}, {1, 0.8, 0, 1}},
+                         {{ 1,  1,  1, 1}, {1, 0.8, 0, 1}},
+                         {{-1,  1,  1, 1}, {1, 0.8, 0, 1}},
+                         {{-1, -1, -1, 1}, {1, 0.8, 0, 1}},
+                         {{ 1, -1, -1, 1}, {1, 0.8, 0, 1}},
+                         {{ 1,  1, -1, 1}, {1, 0.8, 0, 1}},
+                         {{-1,  1, -1, 1}, {1, 0.8, 0, 1}}
      };
     for (int i = 0; i < std::size(vertices); i++) {
         this->vertices.push_back(vertices[i]);
@@ -67,10 +67,10 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     
 
     //set material
-    material.ambient = glm::vec3(0.2, 0.2, 0.2);
-    material.diffuse = glm::vec3(0.75, 0.75, 0.75);
-    material.specular = glm::vec3(0.8, 0.8, 0.8);
-    material.radiation = glm::vec3(0.5, 0.5, 0.5);
+    material.ambient = 0.2;
+    material.diffuse = 0.75;
+    material.specular = 0.8;
+    material.radiation = 0.5;
     
     //send the vertex & index info to buffers
     initBuffers(attribs);

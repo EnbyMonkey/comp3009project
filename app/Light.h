@@ -6,8 +6,7 @@
 
 struct pointLight {
     glm::vec3 position;
-    glm::vec3 colour;
-    glm::vec3 ambient;
+    float ambient;
     float specular;
 };
 typedef struct pointLight pointLight;
@@ -15,11 +14,10 @@ typedef struct pointLight pointLight;
 
 class Light {
 public:
-    Light(glm::vec3 position, glm::vec3 colour,  glm::vec3 ambient, float specular);
+    Light(glm::vec3 position, float ambient, float specular);
     ~Light();
     
     void setPosition(glm::vec3 pos);
-    void setColour(glm::vec3 colour);
     
     struct pointLight getLightInfo();
     

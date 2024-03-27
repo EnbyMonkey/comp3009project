@@ -1,19 +1,18 @@
 #version 330
 
 struct pointLight {
-    vec3 position;      
-    vec3 colour;   
-    vec3 ambient;       
+    vec3 position;
+    float ambient;
     float specular;   
 };
 
 uniform pointLight light;
 
 struct objMaterial {
-    vec3 ambient;
-    vec3 diffuse;
-    vec3 specular; 
-    vec3 radiation; 
+    float ambient;
+    float diffuse;
+    float specular;
+    float radiation;
 };
 
 uniform objMaterial material; 
@@ -33,13 +32,13 @@ void main() {
     // compute light stuff
 
     // ambient
-    vec3 ambient = light.ambient * material.ambient * light.colour;
+    vec3 ambient = light.ambient * material.ambient * frag.colour;
 
     // diffuse
     vec3 lightDir = normalize(light.position - frag.position);
     vec3 normal = normalize(frag.normal);
     float diff = max(dot(lightDir, normal), 0);
-    vec3 diffuse = diff * material.diffuse * light.colour;
+    vec3 diffuse = diff * material.diffuse * frag.colour;
 
     // specular
     vec3 viewDir = normalize(viewPos - frag.position);
@@ -50,11 +49,10 @@ void main() {
     vec3 halfwayDir = normalize(lightDir + viewDir);  
     spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
     
-    vec3 specular = material.specular * spec * light.colour ;
+    vec3 specular = spec * material.specular * frag.colour;
     
     // final colour value
     colour = vec4(ambient + diffuse + specular, 1);
-    colour *= vec4(frag.colour, 1);
 }
 
 
