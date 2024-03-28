@@ -6,6 +6,7 @@
 #include "Camera.h"
 #include "Light.h"
 #include "Cube.h"
+#include "Plane.h"
 #include "Shader.h"
 
 
@@ -38,6 +39,7 @@ private:
 
     // models
     Cube* testObj;
+    Plane* testPlane;
 
     void render();
     void resizeWindow(int width, int height);

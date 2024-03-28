@@ -77,6 +77,7 @@ int Control::init() {
 
     //init geoms of all models
     testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
+    testPlane = new Plane(shader->getAttribLocations());
     
     //set the camera initial position
     cam = new Camera();
@@ -186,18 +187,27 @@ void Control::render() {
     viewPos = cam->getPosition();
     projMat = cam->getProjectionMatrix(NULL);
     viewMat = cam->getViewMatrix(NULL);
-    modelMat = testObj->getModelMat();
     vpMat = projMat * viewMat;
     
     //render objects
     shader->use();
     shader->setVec3("viewPos", viewPos);
     shader->setMat4("vpMat", vpMat);
-    shader->setMat4("modelMat", modelMat);
     loadLights(); //send light attributes
+
+    // cube
+    modelMat = testObj->getModelMat();
+    shader->setMat4("modelMat", modelMat);
     //change so we only send material once
     loadMaterial(testObj);
     testObj->render();
+
+    // plane
+    modelMat = testPlane->getModelMat();
+    shader->setMat4("modelMat", modelMat);
+
+    loadMaterial(testPlane);
+    testPlane->render();
     
     shader->printShaderStatus();
     checkError();
