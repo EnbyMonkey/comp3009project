@@ -34,7 +34,8 @@ private:
     
     Camera* cam;
     Light* light;
-    Shader* shader;
+    Shader* lightShader;
+    Shader* depthShader;
 
     // models
     Cube* testObj;
@@ -49,6 +50,7 @@ private:
 
     int timer(int operation);
     
+    void renderObjects(Shader *shader, int type);
     void loadLights();
     void loadMaterial(Model *model);
 };

@@ -25,15 +25,13 @@ Control::~Control() {} // need to implement
 int Control::initOpenGL(int argc, char **argv) {
     //set window position & size
     int windowId;
-    int posX = 100, posY = 100; //put this in defs.h
-    int winWidth = 400, winHeight = 400;
     
     glutInit(&argc, argv);
     
     //initialize OpenGLwindow
     glutInitDisplayMode(UPGRADE_GL | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); 
-    glutInitWindowPosition(posX, posY);
-    glutInitWindowSize(winWidth, winHeight);
+    glutInitWindowPosition(WINDOW_POS_X, WINDOW_POS_Y);
+    glutInitWindowSize(WINDOW_WIDTH, WINDOW_WIDTH);
     windowId = glutCreateWindow("Object in Box with Shadow");
 
     glClearColor(1.0, 1.0, 1.0, 1.0);
@@ -70,13 +68,14 @@ int Control::initOpenGL(int argc, char **argv) {
  */
 int Control::init() {
     //create shader
-    shader = new Shader("light.vs", "light.fs");
+    lightShader = new Shader("light.vs", "light.fs");
+    depthShader = new Shader("depth.vs", "depth.fs");
     
     //create light
     light = new Light(glm::vec3(0.2, 1, 0.3), 0.25, 40);
 
     //init geoms of all models
-    testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
+    testObj = new Cube(lightShader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
     
     //set the camera initial position
     cam = new Camera();
@@ -176,33 +175,79 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
  * Display the current window
  */
 void Control::render() {
-    glm::mat4 modelMat, viewMat, projMat, vpMat;
+    glm::mat4 viewMat, projMat, vpMat, lightMat;
     glm::vec3 viewPos;
 
+    
+    //first pass: light pov
+    depthShader->use();
+    
+    //set up for shadow map
+    unsigned int shadowFBO = light->getShadowBuffer();
+    glEnable(GL_DEPTH_TEST);
+    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
+    glClear(GL_DEPTH_BUFFER_BIT);
+    
+    lightMat = light->getLightPOV();
+    depthShader->setMat4("lightMat", lightMat);
+    
+    //render the objects
+    renderObjects(depthShader, DEPTH);
+
+    
+    //second pass: camera pov
+    lightShader->use();
+    
+    //reset to defaults for colour buffer
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    glEnable(GL_DEPTH_TEST); //need this again?
+    
     //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+    
+    //set up shadow map texture
+    unsigned int shadowTexture;
+    shadowTexture = light->getShadowTexture();
+    glActiveTexture(GL_TEXTURE1); //check
+    glBindTexture(GL_TEXTURE_2D, shadowTexture);
+    lightShader->setInt("shadwoMap", shadowTexture);
+    
     //get the view and projection matrices
     viewPos = cam->getPosition();
     projMat = cam->getProjectionMatrix(NULL);
     viewMat = cam->getViewMatrix(NULL);
-    modelMat = testObj->getModelMat();
     vpMat = projMat * viewMat;
     
-    //render objects
-    shader->use();
-    shader->setVec3("viewPos", viewPos);
-    shader->setMat4("vpMat", vpMat);
-    shader->setMat4("modelMat", modelMat);
-    loadLights(); //send light attributes
-    //change so we only send material once
-    loadMaterial(testObj);
-    testObj->render();
+    lightShader->setVec3("viewPos", viewPos);
+    lightShader->setMat4("vpMat", vpMat);
+    lightShader->setMat4("lightMat", lightMat);
+    //pass shadow map
     
-    shader->printShaderStatus();
+    loadLights(); //send light attributes
+    
+    //render the objects
+    renderObjects(lightShader, LIGHT);
+    
+    lightShader->printShaderStatus();
     checkError();
 
     glutSwapBuffers();
+}
+
+
+void Control::renderObjects(Shader *shader, int type) {
+    //loop for each obj
+    glm::mat4 modelMat;
+    
+    modelMat = testObj->getModelMat();
+    lightShader->setMat4("modelMat", modelMat);
+    
+    //change so we only send material once
+    if(type == LIGHT) loadMaterial(testObj);
+    
+    testObj->render();
 }
 
 
@@ -213,9 +258,9 @@ void Control::loadLights() {
     struct pointLight lightData;
     lightData = light->getLightInfo();
     
-    shader->setVec3("light.direction", lightData.direction);
-    shader->setFloat("light.ambient", lightData.ambient);
-    shader->setFloat("light.specular", lightData.specular);
+    lightShader->setVec3("light.direction", lightData.direction);
+    lightShader->setFloat("light.ambient", lightData.ambient);
+    lightShader->setFloat("light.specular", lightData.specular);
 }
 
 
@@ -226,10 +271,10 @@ void Control::loadMaterial(Model *model) {
     struct material material;
     material = model->getMaterial();
     
-    shader->setFloat("material.ambient", material.ambient);
-    shader->setFloat("material.diffuse", material.diffuse);
-    shader->setFloat("material.specular", material.specular);
-    shader->setFloat("material.radiation", material.radiation);
+    lightShader->setFloat("material.ambient", material.ambient);
+    lightShader->setFloat("material.diffuse", material.diffuse);
+    lightShader->setFloat("material.specular", material.specular);
+    lightShader->setFloat("material.radiation", material.radiation);
 }
 
 

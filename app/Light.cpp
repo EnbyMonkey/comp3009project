@@ -20,12 +20,10 @@ Light::~Light() {}
 
 
 void Light::setShadowBuffer() {
-    unsigned int mapWidth = 2048, mapHeight = 2048; //check if these vals are correct
-    
     //create texture handle, bind & load it
     glGenTextures(1, &shadowMap);
     glBindTexture(GL_TEXTURE_2D, shadowMap);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, mapWidth, mapHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, MAP_WIDTH, MAP_HEIGHT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     
     
     //define texture wrap propery
@@ -47,6 +45,12 @@ void Light::setShadowBuffer() {
     
     //set frame buffer to texture created
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMap, 0);
+    
+    //unsure where these should go right now
+    glReadBuffer(GL_NONE);
+    glDrawBuffer(GL_NONE);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    
 }
 
 
@@ -73,6 +77,28 @@ struct pointLight Light::getLightInfo() {
     //if off
     return lightData;
 }
+
+
+/**
+ * Get the handle to the shadow map buffer
+ *
+ * @return
+ *    the handle to the shadow map buffer
+ */
+unsigned int Light::getShadowBuffer() {
+    return shadowMapFBO;
+}
+
+/*
+ * Get the handle to the shadow texture
+ *
+ * @return
+ *    the handle to the shadow map texture
+ */
+unsigned int Light::getShadowTexture() {
+    return shadowMap;
+}
+
 
 
 /**

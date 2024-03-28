@@ -21,7 +21,8 @@ public:
     
     glm::mat4 getLightPOV();
     struct pointLight getLightInfo();
-    
+    unsigned int getShadowBuffer();
+    unsigned int getShadowTexture();
     
 private:
     glm::mat4 lightMat;

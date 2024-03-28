@@ -21,9 +21,17 @@
 #include "GL/glm/gtc/matrix_transform.hpp"
 #include "GL/glm/gtx/rotate_vector.hpp"
 
-// should also define window size here
 // perspective here
 // speeds
+
+#define WINDOW_WIDTH 400
+#define WINDOW_HEIGHT 400
+#define WINDOW_POS_X 100
+#define WINDOW_POS_Y 100
+
+//shadow map texture size, check if cals are correct
+#define MAP_WIDTH 2048
+#define MAP_HEIGHT 2048
 
 #define UP 0
 #define DOWN 1
@@ -35,6 +43,9 @@
 #define ROLL 1
 #define PITCH 2
 #define YAW 3
+
+#define DEPTH 0
+#define LIGHT 1
 
 //here for now for debug
 inline void checkError() {

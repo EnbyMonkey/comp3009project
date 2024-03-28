@@ -130,6 +130,10 @@ void Shader::setFloat(const std::string& name, const float num) {
     glUniform1fv(glGetUniformLocation(shaderProgramID, name.c_str()), 1, (float*)&num);
 }
 
+void Shader::setInt(const std::string& name, const int num) {
+    glUniform1i(glGetUniformLocation(shaderProgramID, name.c_str()), num);
+}
+
 
 int Shader::printShaderStatus(void)
 {

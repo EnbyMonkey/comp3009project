@@ -6,5 +6,5 @@ uniform mat4 lightMat;
 uniform mat4 modelMat;
 
 void main() {
-    gl_position = lightMat * modelMat * vec4(pos, 1);
+    gl_Position = lightMat * modelMat * vec4(pos, 1);
 }
