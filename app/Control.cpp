@@ -70,7 +70,7 @@ int Control::initOpenGL(int argc, char **argv) {
  */
 int Control::init() {
     //create shader
-    shader = new Shader("cube.vs", "cube.fs");
+    shader = new Shader("light.vs", "light.fs");
     
     //create light
     light = new Light(glm::vec3(0.2, 1, 0.3), 0.25, 40);
