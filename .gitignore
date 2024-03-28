@@ -1,6 +1,8 @@
 *.sln
-*.vcxproj*
+*.vcxproj
 *.xcodeproj
+*.filters
+*.user
 
 # Prerequisites
 *.d
@@ -35,7 +37,7 @@
 *.out
 *.app
 
-# vs folders
-.vs
-/app/Debug/app.tlog
-/app/Debug
+# vs local folders and external libraries
+.vs/
+Debug/
+x64/Debug/

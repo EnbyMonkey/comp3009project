@@ -1,0 +1,52 @@
+#pragma once
+#ifndef CONTROL_HEADER
+#define CONTROL_HEADER
+
+#include "defs.h"
+#include "Camera.h"
+#include "Cube.h"
+#include "Shader.h"
+
+
+class Control {
+public:
+    Control();
+    ~Control(); // need to implement to free memory allocation
+    
+    //init functions
+    static void setControl(Control * _control); //for static fns
+    int initOpenGL(int argc, char** argv);
+    int init(); //init geoms
+    
+    //static callbacks
+    static void renderCB();
+    static void resizeWindowCB(int width, int height);
+    static void timerCB(int operation);
+    
+    static void keyboardCB(unsigned char key, int x, int y);
+    static void specialKeyboardCB(int key, int x, int y);
+    static void mouseCB(int x, int y);
+    static void passiveMouseCB(int x, int y);
+
+private:
+    static Control* control;
+    
+    Camera* cam;
+    Shader* shader;
+
+    // models
+    Cube* testObj;
+
+    void render();
+    void resizeWindow(int width, int height);
+    
+    void keyboard(unsigned char key, int x, int y); //ASCII keys
+    void specialKeyboard(int key, int x, int y); //other keys
+    void mouse(int x, int y); //movement while button pressed
+    void passiveMouse(int x, int y); //movement when none
+
+    int timer(int operation);
+};
+
+
+#endif
