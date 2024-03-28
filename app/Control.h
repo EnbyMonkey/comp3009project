@@ -6,6 +6,7 @@
 #include "Camera.h"
 #include "Light.h"
 #include "Cube.h"
+#include "Plane.h"
 #include "Shader.h"
 
 
@@ -38,7 +39,7 @@ private:
     Shader* depthShader;
 
     // models
-    Cube* testObj;
+    std::vector<Model*> models;
 
     void render();
     void resizeWindow(int width, int height);

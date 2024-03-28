@@ -73,9 +73,14 @@ int Control::init() {
     
     //create light
     light = new Light(glm::vec3(0.2, 1, 0.3), 0.25, 40);
+    
+    // attribute locations are required for vertex array setup stuff
+    std::map<std::string, unsigned int> attribs = lightShader->getAttribLocations();
 
     //init geoms of all models
-    testObj = new Cube(lightShader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
+    models.push_back(new Cube(attribs));
+    models.push_back(new Plane(attribs));
+
     
     //set the camera initial position
     cam = new Camera();
@@ -212,7 +217,7 @@ void Control::render() {
     shadowTexture = light->getShadowTexture();
     glActiveTexture(GL_TEXTURE1); //check
     glBindTexture(GL_TEXTURE_2D, shadowTexture);
-    lightShader->setInt("shadwoMap", shadowTexture);
+    lightShader->setInt("shadowMap", shadowTexture);
     
     //get the view and projection matrices
     viewPos = cam->getPosition();
@@ -220,11 +225,11 @@ void Control::render() {
     viewMat = cam->getViewMatrix(NULL);
     vpMat = projMat * viewMat;
     
+
     lightShader->setVec3("viewPos", viewPos);
     lightShader->setMat4("vpMat", vpMat);
     lightShader->setMat4("lightMat", lightMat);
-    //pass shadow map
-    
+        
     loadLights(); //send light attributes
     
     //render the objects
@@ -238,16 +243,17 @@ void Control::render() {
 
 
 void Control::renderObjects(Shader *shader, int type) {
-    //loop for each obj
-    glm::mat4 modelMat;
-    
-    modelMat = testObj->getModelMat();
-    lightShader->setMat4("modelMat", modelMat);
-    
-    //change so we only send material once
-    if(type == LIGHT) loadMaterial(testObj);
-    
-    testObj->render();
+    for(int i = 0; i < models.size(); i++) {
+        glm::mat4 modelMat;
+        
+        modelMat = models[i]->getModelMat();
+        lightShader->setMat4("modelMat", modelMat);
+        
+        //change so we only send material once
+        if(type == LIGHT) loadMaterial(models[i]);
+        
+        models[i]->render();
+    }
 }
 
 
