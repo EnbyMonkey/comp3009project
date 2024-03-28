@@ -21,16 +21,18 @@ in fragmentAttributes {
     vec3 position;
     vec3 colour;
     vec3 normal;
-    //vec2 texture;
+    vec2 texture;
+    vec4 lightPosition;
 } frag;
 
 uniform vec3 viewPos;
+uniform sampler2D shadowMap;
 
 out vec4 colour;
 
 void main() {
     // compute light stuff
-    //are we doing -light direction in the right places?
+    //are we doing -light direction in the right places? I dunno bestie
 
     // ambient
     vec3 ambient = light.ambient * material.ambient * frag.colour;
@@ -48,12 +50,41 @@ void main() {
 
     // half-vector
     vec3 halfwayDir = normalize(lightDir + viewDir);
-    spec = pow(max(dot(normal, halfwayDir), 0), light.specular); //mat shine here then light spec below?
+    spec = pow(max(dot(normal, halfwayDir), 0), material.radiation); //mat shine here then light spec below?
     
     vec3 specular = spec * material.specular * frag.colour;
     
+    // calculate shadow
+    float shadow = 0;
+    lightCoordinates = frag.position.xyz / frag.lightPosition.w; // do we need this line? what does it do
+    if (lightCoordinates <= 1) {
+        lightCoordinates = (lightCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
+        currDepth = lightCoordinates.z; // the z coordinate stores the distance of the fragment from the light
+        float acne = max(0.025 * (1 - dot(frag.normal, lightDir)), 0.0005); // fiddle until shadow acne is cured
+
+        // check if neighbouring pixels will be in shadow
+        // if so, increase shadow at this pixel to create more realistic shadowing
+        int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
+        vec2 pixelSize = 1 / textureSize(shadowMap, 0);
+
+        // we're essentially applying a 5x5 avergaing filter at the current pixel
+        for (int y = -sampleRadius; y <= sampleRadius; ++y) {
+            for (int x = -sampleRadius; x <= sampleRadius; ++x) {
+                // the shadowMap stores depth information for all pixel fragments
+                // check the depth value for the neighbouring pixels
+                neighbourDepth = texture(shadowMap, lightCoordinates.xy + vec2(x, y) + pixelSize).r;
+                if (currDepth > neighbourDepth) {
+                    // increase shadow
+                    shadow += 1;
+                }
+            }
+        }
+        shadow /= pow(sampleRadius * 2 + 1, 2); // we sampled 25 points, so divide by 25 to get average
+
+    }
+
     // final colour value
-    colour = vec4(ambient + diffuse + specular, 1);
+    colour = vec4(ambient + diffuse * (1 - shadow) + specular, 1);
 }
 
 
