@@ -28,6 +28,11 @@ private:
     glm::mat4 projMat;
     struct pointLight lightData;
     bool on;
+    
+    unsigned int shadowMapFBO; //frame buffer obj
+    unsigned int shadowMap; //texture handle
+    
+    void setShadowBuffer();
 };
 
 #endif /* Light_h */

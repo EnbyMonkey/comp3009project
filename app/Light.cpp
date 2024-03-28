@@ -10,10 +10,45 @@ Light::Light(glm::vec3 direction, float ambient, float specular) {
     lightData.ambient = ambient;
     lightData.specular = specular;
     on = true;
+    
+    setShadowBuffer();
 }
 
 /** Deconstructor **/
 Light::~Light() {}
+
+
+
+void Light::setShadowBuffer() {
+    unsigned int mapWidth = 2048, mapHeight = 2048; //check if these vals are correct
+    
+    //create texture handle, bind & load it
+    glGenTextures(1, &shadowMap);
+    glBindTexture(GL_TEXTURE_2D, shadowMap);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, mapWidth, mapHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    
+    
+    //define texture wrap propery
+    float borderColour[] = { 1, 1, 1, 1 };
+    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour); //white border
+    
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+    
+    
+    //define texture min & max properties
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    
+    
+    //create buffer hanndle & bind it
+    glGenFramebuffers(1, &shadowMapFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
+    
+    //set frame buffer to texture created
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMap, 0);
+}
+
 
 
 /**
