@@ -21,7 +21,7 @@ in fragmentAttributes {
     vec3 position;
     vec3 colour;
     vec3 normal;
-    vec2 texture;
+    //vec2 texture;
     vec4 lightPosition;
 } frag;
 
@@ -56,10 +56,10 @@ void main() {
     
     // calculate shadow
     float shadow = 0;
-    lightCoordinates = frag.position.xyz / frag.lightPosition.w; // do we need this line? what does it do
-    if (lightCoordinates <= 1) {
+    vec3 lightCoordinates = frag.position.xyz / frag.lightPosition.w; // do we need this line? what does it do
+    if (lightCoordinates.z <= 1) {
         lightCoordinates = (lightCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
-        currDepth = lightCoordinates.z; // the z coordinate stores the distance of the fragment from the light
+        float currDepth = lightCoordinates.z; // the z coordinate stores the distance of the fragment from the light
         float acne = max(0.025 * (1 - dot(frag.normal, lightDir)), 0.0005); // fiddle until shadow acne is cured
 
         // check if neighbouring pixels will be in shadow
@@ -72,7 +72,7 @@ void main() {
             for (int x = -sampleRadius; x <= sampleRadius; ++x) {
                 // the shadowMap stores depth information for all pixel fragments
                 // check the depth value for the neighbouring pixels
-                neighbourDepth = texture(shadowMap, lightCoordinates.xy + vec2(x, y) + pixelSize).r;
+                float neighbourDepth = texture(shadowMap, lightCoordinates.xy + vec2(x, y) + pixelSize).r;
                 if (currDepth > neighbourDepth) {
                     // increase shadow
                     shadow += 1;
