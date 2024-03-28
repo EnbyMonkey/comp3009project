@@ -4,8 +4,8 @@
 
 #include "defs.h"
 
-struct pointLight {
-    glm::vec3 position;
+struct pointLight { //rename this
+    glm::vec3 direction;
     float ambient;
     float specular;
 };
@@ -14,15 +14,18 @@ typedef struct pointLight pointLight;
 
 class Light {
 public:
-    Light(glm::vec3 position, float ambient, float specular);
+    Light(glm::vec3 direction, float ambient, float specular);
     ~Light();
     
-    void setPosition(glm::vec3 pos);
+    void setDirection(glm::vec3 dir);
     
+    glm::mat4 getLightPOV();
     struct pointLight getLightInfo();
     
     
 private:
+    glm::mat4 lightMat;
+    glm::mat4 projMat;
     struct pointLight lightData;
     bool on;
 };

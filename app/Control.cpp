@@ -73,7 +73,7 @@ int Control::init() {
     shader = new Shader("cube.vs", "cube.fs");
     
     //create light
-    light = new Light(glm::vec3(30, 30, 200), 0.25, 40);
+    light = new Light(glm::vec3(0.2, 1, 0.3), 0.25, 40);
 
     //init geoms of all models
     testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
@@ -213,7 +213,7 @@ void Control::loadLights() {
     struct pointLight lightData;
     lightData = light->getLightInfo();
     
-    shader->setVec3("light.position", lightData.position);
+    shader->setVec3("light.direction", lightData.direction);
     shader->setFloat("light.ambient", lightData.ambient);
     shader->setFloat("light.specular", lightData.specular);
 }
