@@ -1,7 +1,7 @@
 #version 330
 
 struct pointLight {
-    vec3 position;
+    vec3 direction;
     float ambient;
     float specular;   
 };
@@ -30,12 +30,13 @@ out vec4 colour;
 
 void main() {
     // compute light stuff
+    //are we doing -light direction in the right places?
 
     // ambient
     vec3 ambient = light.ambient * material.ambient * frag.colour;
 
     // diffuse
-    vec3 lightDir = normalize(light.position - frag.position);
+    vec3 lightDir = normalize(light.direction);
     vec3 normal = normalize(frag.normal);
     float diff = max(dot(lightDir, normal), 0);
     vec3 diffuse = diff * material.diffuse * frag.colour;
@@ -46,8 +47,8 @@ void main() {
     float spec = 0;
 
     // half-vector
-    vec3 halfwayDir = normalize(lightDir + viewDir);  
-    spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
+    vec3 halfwayDir = normalize(lightDir + viewDir);
+    spec = pow(max(dot(normal, halfwayDir), 0), light.specular); //mat shine here then light spec below?
     
     vec3 specular = spec * material.specular * frag.colour;
     

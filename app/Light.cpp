@@ -1,8 +1,12 @@
 #include "Light.h"
 
 /** Constructor **/
-Light::Light(glm::vec3 position, float ambient, float specular) {
-    lightData.position = position;
+Light::Light(glm::vec3 direction, float ambient, float specular) {
+    //test values for these to see what works best
+    lightMat = glm::lookAt((float)20 * direction, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    projMat = glm::ortho(-35.0, 35.0, -35.0, 35.0, 0.1, 75.0);
+    
+    lightData.direction = direction;
     lightData.ambient = ambient;
     lightData.specular = specular;
     on = true;
@@ -13,13 +17,13 @@ Light::~Light() {}
 
 
 /**
- * Set the light's current position
+ * Set the light's current direction
  *
  * @params
- *    pos  point to set light as a vector
+ *    dir  the light's new directionn as a vector
  */
-void Light::setPosition(glm::vec3 pos) {
-    lightData.position = pos;
+void Light::setDirection(glm::vec3 dir) {
+    lightData.direction = dir;
 }
 
 
@@ -33,4 +37,15 @@ void Light::setPosition(glm::vec3 pos) {
 struct pointLight Light::getLightInfo() {
     //if off
     return lightData;
+}
+
+
+/**
+ * Get the light's point of view matrix
+ *
+ * @return
+ *    a matrix of the light pov
+ */
+glm::mat4 Light::getLightPOV() {
+    return lightMat * projMat;
 }
