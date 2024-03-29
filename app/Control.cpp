@@ -182,13 +182,14 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
 void Control::render() {
     glm::mat4 viewMat, projMat, vpMat, lightMat;
     glm::vec3 viewPos;
-
+    unsigned int shadowFBO, shadowMap;
+    
     
     //first pass: light pov
     depthShader->use();
     
     //set up for shadow map
-    unsigned int shadowFBO = light->getShadowBuffer();
+    shadowFBO = light->getShadowBuffer();
     glEnable(GL_DEPTH_TEST);
     glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
     glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
@@ -199,7 +200,12 @@ void Control::render() {
     
     //render the objects
     renderObjects(depthShader, DEPTH);
-
+    
+    printf("Depth shader:\n");
+    depthShader->printShaderStatus();
+    checkError();
+    
+    
     
     //second pass: camera pov
     lightShader->use();
@@ -213,11 +219,10 @@ void Control::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     //set up shadow map texture
-    unsigned int shadowTexture;
-    shadowTexture = light->getShadowTexture();
-    glActiveTexture(GL_TEXTURE1); //check
-    glBindTexture(GL_TEXTURE_2D, shadowTexture);
-    lightShader->setInt("shadowMap", shadowTexture);
+    shadowMap = light->getShadowTexture();
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, shadowMap);
+    lightShader->setInt("shadowMap", 0);
     
     //get the view and projection matrices
     viewPos = cam->getPosition();
@@ -225,7 +230,6 @@ void Control::render() {
     viewMat = cam->getViewMatrix(NULL);
     vpMat = projMat * viewMat;
     
-
     lightShader->setVec3("viewPos", viewPos);
     lightShader->setMat4("vpMat", vpMat);
     lightShader->setMat4("lightMat", lightMat);
@@ -235,9 +239,9 @@ void Control::render() {
     //render the objects
     renderObjects(lightShader, LIGHT);
     
+    printf("\n\nLight shader:\n");
     lightShader->printShaderStatus();
     checkError();
-
     glutSwapBuffers();
 }
 
@@ -249,7 +253,6 @@ void Control::renderObjects(Shader *shader, int type) {
         modelMat = models[i]->getModelMat();
         lightShader->setMat4("modelMat", modelMat);
         
-        //change so we only send material once
         if(type == LIGHT) loadMaterial(models[i]);
         
         models[i]->render();

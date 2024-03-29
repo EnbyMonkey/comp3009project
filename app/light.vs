@@ -14,7 +14,7 @@ out fragmentAttributes {
     vec3 colour;
     vec3 normal;
     //vec2 texture;
-    vec4 lightPosition; // I don't know what this is for
+    vec4 lightPosition; // posLightPOV
 } frag;
 
 

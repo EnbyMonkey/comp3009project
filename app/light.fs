@@ -56,7 +56,8 @@ void main() {
     
     // calculate shadow
     float shadow = 0;
-    vec3 lightCoordinates = frag.position.xyz / frag.lightPosition.w; // do we need this line? what does it do
+    vec3 lightCoordinates = frag.lightPosition.xyz / frag.lightPosition.w; // convert to clip space
+    
     if (lightCoordinates.z <= 1) {
         lightCoordinates = (lightCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
         float currDepth = lightCoordinates.z; // the z coordinate stores the distance of the fragment from the light
@@ -64,7 +65,7 @@ void main() {
 
         // check if neighbouring pixels will be in shadow
         // if so, increase shadow at this pixel to create more realistic shadowing
-        int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
+        /*int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
         vec2 pixelSize = 1 / textureSize(shadowMap, 0);
 
         // we're essentially applying a 5x5 avergaing filter at the current pixel
@@ -72,19 +73,25 @@ void main() {
             for (int x = -sampleRadius; x <= sampleRadius; ++x) {
                 // the shadowMap stores depth information for all pixel fragments
                 // check the depth value for the neighbouring pixels
-                float neighbourDepth = texture(shadowMap, lightCoordinates.xy + vec2(x, y) + pixelSize).r;
-                if (currDepth > neighbourDepth) {
+                float neighbourDepth = texture(shadowMap, lightCoordinates.xy + vec2(x, y) * pixelSize).r;
+                if (currDepth > neighbourDepth + acne) {
                     // increase shadow
                     shadow += 1;
                 }
             }
         }
-        shadow /= pow(sampleRadius * 2 + 1, 2); // we sampled 25 points, so divide by 25 to get average
-
+        shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average*/
+        //simple test
+        float closestDepth = texture(shadowMap, lightCoordinates.xy).r;
+        if (currDepth > closestDepth) {
+            shadow = 1;
+        }
     }
 
     // final colour value
-    colour = vec4(ambient + diffuse * (1 - shadow) + specular, 1);
+    colour = vec4(ambient + diffuse * (1 - shadow) + specular * (1 - shadow), 1);
+   // colour = vec4(0 + shadow, 0 + shadow, 0 + shadow, 0 + shadow);
+    
 }
 
 

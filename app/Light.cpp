@@ -4,7 +4,7 @@
 Light::Light(glm::vec3 direction, float ambient, float specular) {
     //test values for these to see what works best
     lightMat = glm::lookAt((float)20 * direction, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-    projMat = glm::ortho(-35.0, 35.0, -35.0, 35.0, 0.1, 75.0);
+    projMat = glm::ortho(-10.0, 10.0, -10.0, 10.0, 0.1, 7.5);
     
     lightData.direction = direction;
     lightData.ambient = ambient;
@@ -20,6 +20,7 @@ Light::~Light() {}
 
 
 void Light::setShadowBuffer() {
+    
     //create texture handle, bind & load it
     glGenTextures(1, &shadowMap);
     glBindTexture(GL_TEXTURE_2D, shadowMap);
@@ -39,18 +40,22 @@ void Light::setShadowBuffer() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     
     
-    //create buffer hanndle & bind it
+    //create buffer handle & bind it
     glGenFramebuffers(1, &shadowMapFBO);
     glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
     
     //set frame buffer to texture created
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMap, 0);
     
-    //unsure where these should go right now
+    
+    //check buffer for errors
+    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        printf("Frame buffer error.\n");
+    }
+    
     glReadBuffer(GL_NONE);
     glDrawBuffer(GL_NONE);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    
 }
 
 
@@ -108,5 +113,5 @@ unsigned int Light::getShadowTexture() {
  *    a matrix of the light pov
  */
 glm::mat4 Light::getLightPOV() {
-    return lightMat * projMat;
+    return projMat * lightMat;
 }
