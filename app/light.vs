@@ -40,7 +40,7 @@ void main() {/**/
     
     
     /*frag.colour = vtxColour;
-    //gl_Position = lightMat * modelMat * vec4(vtxPos, 1);
-     gl_Position = vpMat * modelMat * vec4(vtxPos, 1);*/
-    //gl_Position = lightMat * modelMat * vec4(vtxPos, 1);
+    //gl_Position = lightPOVMat * modelMat * vec4(vtxPos, 1);
+    //gl_Position = vpMat * modelMat * vec4(vtxPos, 1);*/
+    gl_Position = lightPOVMat * modelMat * vec4(vtxPos, 1);
 }
