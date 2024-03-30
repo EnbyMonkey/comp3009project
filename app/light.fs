@@ -30,6 +30,41 @@ uniform sampler2D shadowMap;
 
 out vec4 colour;
 
+void main2() {
+    colour = vec4(frag.colour, 1);
+}
+
+void main1() {
+    // compute light stuff
+   // vec3 viewPos2 = light.direction;
+
+    // ambient
+    vec3 ambient = light.ambient * material.ambient * frag.colour;
+
+    // diffuse
+    vec3 lightDir = normalize(-light.direction);
+    vec3 normal = normalize(frag.normal);
+    float diff = max(dot(normal, -lightDir), 0);
+    diff = clamp(dot(normal, -lightDir), 0, 1);
+    vec3 diffuse = diff * material.diffuse * frag.colour;
+
+    // specular
+    vec3 viewDir = normalize(viewPos - frag.position);
+    float spec = 0;
+
+    // half-vector
+    vec3 halfwayDir = normalize(-lightDir + viewDir);
+    spec = max(dot(normal, halfwayDir), 0);
+    spec = pow(spec, light.specular);
+    
+    vec3 specular = spec * material.specular * frag.colour;
+    
+    // final colour value
+    colour = vec4(ambient + diffuse + specular, 1);
+    
+}
+
+
 void main() {
     // compute light stuff
     //are we doing -light direction in the right places? I dunno bestie
@@ -38,19 +73,19 @@ void main() {
     vec3 ambient = light.ambient * material.ambient * frag.colour;
 
     // diffuse
-    vec3 lightDir = normalize(light.direction);
+    vec3 lightDir = normalize(-light.direction);
     vec3 normal = normalize(frag.normal);
-    float diff = max(dot(lightDir, normal), 0);
+    float diff = max(dot(normal, -lightDir), 0);
+    diff = clamp(dot(normal, -lightDir), 0, 1);
     vec3 diffuse = diff * material.diffuse * frag.colour;
 
     // specular
     vec3 viewDir = normalize(viewPos - frag.position);
-    vec3 reflectDir = reflect(-lightDir, normal);
     float spec = 0;
 
     // half-vector
-    vec3 halfwayDir = normalize(lightDir + viewDir);
-    spec = pow(max(dot(normal, halfwayDir), 0), material.radiation); //mat shine here then light spec below?
+    vec3 halfwayDir = normalize(-lightDir + viewDir);
+    spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
     
     vec3 specular = spec * material.specular * frag.colour;
     
@@ -65,7 +100,7 @@ void main() {
 
         // check if neighbouring pixels will be in shadow
         // if so, increase shadow at this pixel to create more realistic shadowing
-        /*int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
+        /**/int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
         vec2 pixelSize = 1 / textureSize(shadowMap, 0);
 
         // we're essentially applying a 5x5 avergaing filter at the current pixel
@@ -80,17 +115,33 @@ void main() {
                 }
             }
         }
-        shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average*/
+        shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average/**/
         //simple test
-        float closestDepth = texture(shadowMap, lightCoordinates.xy).r;
+        /*float closestDepth = texture(shadowMap, lightCoordinates.xy).r;
         if (currDepth > closestDepth) {
             shadow = 1;
-        }
+        }*/
     }
 
     // final colour value
     colour = vec4(ambient + diffuse * (1 - shadow) + specular * (1 - shadow), 1);
-   // colour = vec4(0 + shadow, 0 + shadow, 0 + shadow, 0 + shadow);
+    
+    //colour = vec4(0 + shadow, 0 + shadow, 0 + shadow, 0 + shadow);
+    
+    //lightCoordinates = (lightCoordinates + 1) / 2;
+    //float test = texture(shadowMap, lightCoordinates.xy).r;
+    //float test = texture(shadowMap, frag.position.xy).r;
+    //colour = vec4(vec3(test), 1);
+    
+    //show depth values
+    /*float near = 0.1;
+    float far = 1000;
+    float depth = gl_FragCoord.z;
+    float z = depth * 2.0 - 1.0;
+    depth = (2.0 * near * far) / (far + near - z * (far - near));
+    depth = depth / far;
+                                 
+    colour = vec4(vec3(depth), 1);*/
     
 }
 
