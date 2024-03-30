@@ -7,7 +7,7 @@ Camera::Camera():
     lookAtVector(0.0, 0.0, 100.0),
     upVector(0.0,1.0,0.0),
     moveSpeed(1),  //these will be in def later
-    rotateSpeed(1),
+    rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
     nearPlane(0.1),
     farPlane(1000),
@@ -20,7 +20,7 @@ Camera::Camera():
 
 Camera::Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector):
     moveSpeed(1),  //these will be in def later
-    rotateSpeed(1),
+    rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
     nearPlane(0.1),
     farPlane(1000),
@@ -41,7 +41,8 @@ Camera::~Camera() {}
  * Update the view matrix
  */
 void Camera::updateViewMat() {
-    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    //viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    viewMat = glm::lookAt(position, glm::vec3(0, 0, 0), upVector);
 }
 
 
@@ -165,20 +166,13 @@ void Camera::rotate(int axis, float degrees) {
 }
 
 
-void Camera::rotateAround() {
-    glm::vec3 rotationVec = glm::vec3(0, 1, 0);
-    float degrees = 15 * rotateSpeed;
-    
-    
-    
-    //lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
-    //upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
-    
-    glm::mat4 m = glm::mat4(1);
-    m = glm::rotate(m, degrees, rotationVec);
-    lookAtVector = glm::vec3(m * glm::vec4(lookAtVector, 1));
-    upVector = glm::vec3(m * glm::vec4(upVector, 1));
-    
+void Camera::rotate(glm::vec3 axisOfRotation) {
+    // compute the new up vector
+    // axis of rotation for the up vector is the camera x-axis
+    upVector = glm::rotate(upVector, rotateSpeed, axisOfRotation); // not correct
+
+    // compute new position
+    position = glm::rotate(position, rotateSpeed, axisOfRotation);
     updateViewMat();
 }
 

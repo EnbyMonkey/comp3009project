@@ -416,9 +416,6 @@ void Control::keyboard(unsigned char key, int x, int y) {
     case 'Z':
         cam->zoomOut();
         break;
-    case 't':
-        cam->rotateAround();
-        break;
 
     default:
 
@@ -441,16 +438,16 @@ void Control::keyboard(unsigned char key, int x, int y) {
 void Control::specialKeyboard(int key, int x, int y) {
     switch (key) {
         case GLUT_KEY_LEFT:
-            cam->rotate(ROLL, (float)15);
+            cam->rotate(glm::vec3(0, 1, 0));
             break;
         case GLUT_KEY_RIGHT:
-            cam->rotate(ROLL, (float)-15);
+            cam->rotate(glm::vec3(0, -1, 0));
             break;
         case GLUT_KEY_UP:
-            cam->rotate(PITCH, (float)15);
+            cam->rotate(glm::vec3(-1, 0, 0));
             break;
         case GLUT_KEY_DOWN:
-            cam->rotate(PITCH, (float)-15);
+            cam->rotate(glm::vec3(1, 0, 0));
             break;
     }
     

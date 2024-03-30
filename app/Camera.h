@@ -22,7 +22,7 @@ public:
     
     
     void rotate(int axis, float degrees);
-    void rotateAround();
+    void rotate(glm::vec3 axisOfRotation); // angle of rotation is determined by rotateSpeed
     void translate(float x, float y, float z);
     void translate(glm::vec3 dv);
     void move(int dir, float units = 1);
