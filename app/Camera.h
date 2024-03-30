@@ -6,6 +6,7 @@
 class Camera {
 public:
     Camera();
+    Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector);
     ~Camera();
     
    
@@ -21,6 +22,7 @@ public:
     
     
     void rotate(int axis, float degrees);
+    void rotateAround();
     void translate(float x, float y, float z);
     void translate(glm::vec3 dv);
     void move(int dir, float units = 1);

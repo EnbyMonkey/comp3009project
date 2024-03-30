@@ -3,8 +3,8 @@
 
 /** Constructor **/
 Camera::Camera():
-    position(0.0,0.0,0.0),
-    lookAtVector(0.0,0.0,100.0),
+    position(0.0, 0.0, 0.0),
+    lookAtVector(0.0, 0.0, 100.0),
     upVector(0.0,1.0,0.0),
     moveSpeed(1),  //these will be in def later
     rotateSpeed(1),
@@ -15,7 +15,21 @@ Camera::Camera():
     aspectRatio(1.0) //change to window size (define?)
 {
     viewMat = glm::lookAt(position, position + lookAtVector, upVector);
-    //projMat = glm::ortho(-100., 100., -100., 100., 0.1, 1000.);
+    projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
+}
+
+Camera::Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector):
+    moveSpeed(1),  //these will be in def later
+    rotateSpeed(1),
+    zoomSpeed(1),
+    nearPlane(0.1),
+    farPlane(1000),
+    fieldOfView(60),
+    aspectRatio(1.0) //change to window size (define?)
+{
+    setCamera(position, lookAtPoint, upVector);
+    
+    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
@@ -146,6 +160,24 @@ void Camera::rotate(int axis, float degrees) {
     
     lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
     upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
+    
+    updateViewMat();
+}
+
+
+void Camera::rotateAround() {
+    glm::vec3 rotationVec = glm::vec3(0, 1, 0);
+    float degrees = 15 * rotateSpeed;
+    
+    
+    
+    //lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
+    //upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
+    
+    glm::mat4 m = glm::mat4(1);
+    m = glm::rotate(m, degrees, rotationVec);
+    lookAtVector = glm::vec3(m * glm::vec4(lookAtVector, 1));
+    upVector = glm::vec3(m * glm::vec4(upVector, 1));
     
     updateViewMat();
 }
