@@ -32,8 +32,8 @@
 #define WINDOW_POS_Y 100
 
 //shadow map texture size, check if cals are correct
-#define MAP_WIDTH 2048
-#define MAP_HEIGHT 2048
+#define MAP_WIDTH 1024
+#define MAP_HEIGHT 1024
 
 #define UP 0
 #define DOWN 1

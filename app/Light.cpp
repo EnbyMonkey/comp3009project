@@ -3,8 +3,9 @@
 /** Constructor **/
 Light::Light(glm::vec3 direction, float ambient, float specular) {
     //test values for these to see what works best
-    lightMat = glm::lookAt((float)20 * direction, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-    projMat = glm::ortho(-10.0, 10.0, -10.0, 10.0, 0.1, 7.5);
+    lightMat = glm::lookAt(/*(float)20 * */direction, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    projMat = glm::ortho(-200.0f, 200.0f, -200.0f, 200.0f, -0.1f, 100.0f);
+    //projMat = glm::ortho(0.0f, (float)WINDOW_WIDTH, (float)WINDOW_HEIGHT, 0.0f, 0.1f, 1000.0f);
     
     lightData.direction = direction;
     lightData.ambient = ambient;
@@ -27,17 +28,17 @@ void Light::setShadowBuffer() {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, MAP_WIDTH, MAP_HEIGHT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     
     
-    //define texture wrap propery
-    float borderColour[] = { 1, 1, 1, 1 };
-    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour); //white border
-    
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-    
-    
     //define texture min & max properties
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    
+    
+    //define texture wrap propery
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+    
+    float borderColour[] = { 1, 1, 1, 1 };
+    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour); //white border
     
     
     //create buffer handle & bind it
@@ -53,6 +54,7 @@ void Light::setShadowBuffer() {
         printf("Frame buffer error.\n");
     }
     
+    //not rendering colour
     glReadBuffer(GL_NONE);
     glDrawBuffer(GL_NONE);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);

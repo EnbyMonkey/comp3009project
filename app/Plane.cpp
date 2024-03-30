@@ -6,10 +6,10 @@ Plane::~Plane() {};
 Plane::Plane(std::map<std::string, unsigned int> attribs) {
     // set vertex info
                             // position     color
-    Vertex vertices[] = { {{1, 0, 1, 1}, {1, 0.5, 0.5, 1}},
-                          {{1, 0, -1, 1}, {0.5, 0.5, 0.5, 1}},
+    Vertex vertices[] = { {{ 1, 0,  1, 1}, {0.5, 0.5, 0.5, 1}},
+                          {{ 1, 0, -1, 1}, {0.5, 0.5, 0.5, 1}},
                           {{-1, 0, -1, 1}, {0.5, 0.5, 0.5, 1}},
-                          {{-1, 0, 1, 1}, {0.5, 0.5, 0.5, 1}}};
+                          {{-1, 0,  1, 1}, {0.5, 0.5, 0.5, 1}}};
 
 
     for (int i = 0; i < std::size(vertices); i++) {

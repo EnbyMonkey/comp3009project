@@ -70,9 +70,12 @@ int Control::init() {
     //create shader
     lightShader = new Shader("light.vs", "light.fs");
     depthShader = new Shader("depth.vs", "depth.fs");
+    debugShader = new Shader("debug.vs", "debug.fs");
     
     //create light
-    light = new Light(glm::vec3(0.2, 1, 0.3), 0.25, 40);
+    //light = new Light((float)20 * glm::vec3(10, 20, -1), 0.25, 40);
+    light = new Light((float)20 * glm::vec3(0.2, 1, -1), 0.25, 40);
+    //light = new Light(glm::vec3(0, 0, 0), 0.25, 40);
     
     // attribute locations are required for vertex array setup stuff
     std::map<std::string, unsigned int> attribs = lightShader->getAttribLocations();
@@ -187,16 +190,15 @@ void Control::render() {
     
     //first pass: light pov
     depthShader->use();
+    lightMat = light->getLightPOV();
+    depthShader->setMat4("lightMat", lightMat);
     
     //set up for shadow map
     shadowFBO = light->getShadowBuffer();
-    glEnable(GL_DEPTH_TEST);
+    //glEnable(GL_DEPTH_TEST);
     glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
     glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
     glClear(GL_DEPTH_BUFFER_BIT);
-    
-    lightMat = light->getLightPOV();
-    depthShader->setMat4("lightMat", lightMat);
     
     //render the objects
     renderObjects(depthShader, DEPTH);
@@ -206,17 +208,57 @@ void Control::render() {
     checkError();
     
     
+    /*debug*/
+    /*debugShader->use();
+    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glActiveTexture(GL_TEXTURE0);
     
-    //second pass: camera pov
-    lightShader->use();
+    shadowMap = light->getShadowTexture();
+    glBindTexture(GL_TEXTURE_2D, shadowMap);
+    debugShader->setInt("depthMap", 0);
+    
+    unsigned int quadVAO = 0;
+    unsigned int quadVBO;
+    if (quadVAO == 0)
+        {
+            float quadVertices[] = {
+                // positions        // texture Coords
+                -1.0f,  1.0f, 0.0f, 0.0f, 1.0f,
+                -1.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+                 1.0f,  1.0f, 0.0f, 1.0f, 1.0f,
+                 1.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+            };
+            // setup plane VAO
+            glGenVertexArrays(1, &quadVAO);
+            glGenBuffers(1, &quadVBO);
+            glBindVertexArray(quadVAO);
+            glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+            glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
+            glEnableVertexAttribArray(0);
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+            glEnableVertexAttribArray(1);
+            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+        }
+        glBindVertexArray(quadVAO);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        glBindVertexArray(0);
+    
+    printf("\n\ndebug shader:\n");
+    debugShader->printShaderStatus();
+    checkError();*/
+    
     
     //reset to defaults for colour buffer
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
-    glEnable(GL_DEPTH_TEST); //need this again?
-    
-    //clear screen
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+    
+    
+    //second pass: camera pov
+    /**/lightShader->use();
     
     //set up shadow map texture
     shadowMap = light->getShadowTexture();
@@ -241,7 +283,8 @@ void Control::render() {
     
     printf("\n\nLight shader:\n");
     lightShader->printShaderStatus();
-    checkError();
+    checkError();/**/
+    
     glutSwapBuffers();
 }
 

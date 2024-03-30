@@ -37,6 +37,7 @@ private:
     Light* light;
     Shader* lightShader;
     Shader* depthShader;
+    Shader* debugShader;
 
     // models
     std::vector<Model*> models;
