@@ -1,12 +1,12 @@
 #version 330
 
-struct pointLight {
+struct DirectionalLight {
     vec3 direction;
     float ambient;
     float specular;   
 };
 
-uniform pointLight light;
+uniform DirectionalLight light;
 
 struct objMaterial {
     float ambient;
@@ -22,7 +22,7 @@ in fragmentAttributes {
     vec3 colour;
     vec3 normal;
     //vec2 texture;
-    vec4 lightPosition;
+    vec4 posFromLightPOV;
 } frag;
 
 uniform vec3 viewPos;
@@ -67,13 +67,12 @@ void main1() {
 
 void main() {
     // compute light stuff
-    //are we doing -light direction in the right places? I dunno bestie
 
     // ambient
     vec3 ambient = light.ambient * material.ambient * frag.colour;
 
     // diffuse
-    vec3 lightDir = normalize(-light.direction);
+    vec3 lightDir = normalize(light.direction);
     vec3 normal = normalize(frag.normal);
     float diff = max(dot(normal, -lightDir), 0);
     diff = clamp(dot(normal, -lightDir), 0, 1);
@@ -91,11 +90,11 @@ void main() {
     
     // calculate shadow
     float shadow = 0;
-    vec3 lightCoordinates = frag.lightPosition.xyz / frag.lightPosition.w; // convert to clip space
+    vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w; // convert to clip space
     
-    if (lightCoordinates.z <= 1) {
-        lightCoordinates = (lightCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
-        float currDepth = lightCoordinates.z; // the z coordinate stores the distance of the fragment from the light
+    if (lightPOVCoordinates.z <= 1) {
+        lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
+        float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
         float acne = max(0.025 * (1 - dot(frag.normal, lightDir)), 0.0005); // fiddle until shadow acne is cured
 
         // check if neighbouring pixels will be in shadow
@@ -108,7 +107,7 @@ void main() {
             for (int x = -sampleRadius; x <= sampleRadius; ++x) {
                 // the shadowMap stores depth information for all pixel fragments
                 // check the depth value for the neighbouring pixels
-                float neighbourDepth = texture(shadowMap, lightCoordinates.xy + vec2(x, y) * pixelSize).r;
+                float neighbourDepth = texture(shadowMap, lightPOVCoordinates.xy + vec2(x, y) * pixelSize).r;
                 if (currDepth > neighbourDepth + acne) {
                     // increase shadow
                     shadow += 1;
@@ -117,7 +116,7 @@ void main() {
         }
         shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average/**/
         //simple test
-        /*float closestDepth = texture(shadowMap, lightCoordinates.xy).r;
+        /*float closestDepth = texture(shadowMap, lightPOVCoordinates.xy).r;
         if (currDepth > closestDepth) {
             shadow = 1;
         }*/
@@ -144,46 +143,3 @@ void main() {
     colour = vec4(vec3(depth), 1);*/
     
 }
-
-
-/*#version 330 core
-out vec4 FragColor;
-
-in VS_OUT {
-    vec3 FragPos;
-    vec3 Normal;
-    vec2 TexCoords;
-} fs_in;
-
-uniform sampler2D floorTexture;
-uniform vec3 lightPos;
-uniform vec3 viewPos;
-uniform bool blinn;
-
-void main()
-{           
-    vec3 color = texture(floorTexture, fs_in.TexCoords).rgb;
-    // ambient
-    vec3 ambient = 0.05 * color;
-    // diffuse
-    vec3 lightDir = normalize(lightPos - fs_in.FragPos);
-    vec3 normal = normalize(fs_in.Normal);
-    float diff = max(dot(lightDir, normal), 0.0);
-    vec3 diffuse = diff * color;
-    // specular
-    vec3 viewDir = normalize(viewPos - fs_in.FragPos);
-    vec3 reflectDir = reflect(-lightDir, normal);
-    float spec = 0.0;
-    if(blinn)
-    {
-        vec3 halfwayDir = normalize(lightDir + viewDir);  
-        spec = pow(max(dot(normal, halfwayDir), 0.0), 32.0);
-    }
-    else
-    {
-        vec3 reflectDir = reflect(-lightDir, normal);
-        spec = pow(max(dot(viewDir, reflectDir), 0.0), 8.0);
-    }
-    vec3 specular = vec3(0.3) * spec; // assuming bright white light color
-    FragColor = vec4(ambient + diffuse + specular, 1.0);
-}*/

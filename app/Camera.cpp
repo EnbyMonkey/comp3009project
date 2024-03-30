@@ -15,6 +15,7 @@ Camera::Camera():
     aspectRatio(1.0) //change to window size (define?)
 {
     viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    //projMat = glm::ortho(-100., 100., -100., 100., 0.1, 1000.);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 

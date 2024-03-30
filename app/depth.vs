@@ -2,9 +2,9 @@
 
 in vec3 pos;
 
-uniform mat4 lightMat;
+uniform mat4 lightPOVMat;
 uniform mat4 modelMat;
 
 void main() {
-    gl_Position = lightMat * modelMat * vec4(pos, 1);
+    gl_Position = lightPOVMat * modelMat * vec4(pos, 1);
 }

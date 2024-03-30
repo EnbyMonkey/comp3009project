@@ -1,13 +1,14 @@
 #include "Light.h"
 
 /** Constructor **/
-Light::Light(glm::vec3 direction, float ambient, float specular) {
+Light::Light(glm::vec3 position, float ambient, float specular) {
     //test values for these to see what works best
-    lightMat = glm::lookAt(/*(float)20 * */direction, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    viewMat = glm::lookAt((float)100 * position, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
     projMat = glm::ortho(-200.0f, 200.0f, -200.0f, 200.0f, -0.1f, 100.0f);
     //projMat = glm::ortho(0.0f, (float)WINDOW_WIDTH, (float)WINDOW_HEIGHT, 0.0f, 0.1f, 1000.0f);
     
-    lightData.direction = direction;
+    lightData.position = position;
+    lightData.direction = -position;
     lightData.ambient = ambient;
     lightData.specular = specular;
     on = true;
@@ -80,7 +81,7 @@ void Light::setDirection(glm::vec3 dir) {
  * @return
  *    a struct containing the light's attributes
  */
-struct pointLight Light::getLightInfo() {
+struct DirectionalLight Light::getLightInfo() {
     //if off
     return lightData;
 }
@@ -115,5 +116,5 @@ unsigned int Light::getShadowTexture() {
  *    a matrix of the light pov
  */
 glm::mat4 Light::getLightPOV() {
-    return projMat * lightMat;
+    return projMat * viewMat;
 }

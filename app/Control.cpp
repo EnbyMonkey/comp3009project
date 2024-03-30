@@ -74,7 +74,7 @@ int Control::init() {
     
     //create light
     //light = new Light((float)20 * glm::vec3(10, 20, -1), 0.25, 40);
-    light = new Light((float)20 * glm::vec3(0.2, 1, -1), 0.25, 40);
+    light = new Light(glm::vec3(-1, 1, -1), 0.25, 40);
     //light = new Light(glm::vec3(0, 0, 0), 0.25, 40);
     
     // attribute locations are required for vertex array setup stuff
@@ -183,15 +183,15 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
  * Display the current window
  */
 void Control::render() {
-    glm::mat4 viewMat, projMat, vpMat, lightMat;
+    glm::mat4 viewMat, projMat, vpMat, lightPOVMat;
     glm::vec3 viewPos;
     unsigned int shadowFBO, shadowMap;
     
     
     //first pass: light pov
     depthShader->use();
-    lightMat = light->getLightPOV();
-    depthShader->setMat4("lightMat", lightMat);
+    lightPOVMat = light->getLightPOV();
+    depthShader->setMat4("lightPOVMat", lightPOVMat);
     
     //set up for shadow map
     shadowFBO = light->getShadowBuffer();
@@ -274,7 +274,7 @@ void Control::render() {
     
     lightShader->setVec3("viewPos", viewPos);
     lightShader->setMat4("vpMat", vpMat);
-    lightShader->setMat4("lightMat", lightMat);
+    lightShader->setMat4("lightPOVMat", lightPOVMat);
         
     loadLights(); //send light attributes
     
@@ -307,7 +307,7 @@ void Control::renderObjects(Shader *shader, int type) {
  * Send light attributes to shader
  */
 void Control::loadLights() {
-    struct pointLight lightData;
+    struct DirectionalLight lightData;
     lightData = light->getLightInfo();
     
     lightShader->setVec3("light.direction", lightData.direction);

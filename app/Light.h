@@ -4,30 +4,31 @@
 
 #include "defs.h"
 
-struct pointLight { //rename this
+struct DirectionalLight {
+    glm::vec3 position;
     glm::vec3 direction;
     float ambient;
     float specular;
 };
-typedef struct pointLight pointLight;
+typedef struct DirectionalLight DirectionalLight;
 
 
 class Light {
 public:
-    Light(glm::vec3 direction, float ambient, float specular);
+    Light(glm::vec3 position, float ambient, float specular);
     ~Light();
     
     void setDirection(glm::vec3 dir);
     
     glm::mat4 getLightPOV();
-    struct pointLight getLightInfo();
+    struct DirectionalLight getLightInfo();
     unsigned int getShadowBuffer();
     unsigned int getShadowTexture();
     
 private:
-    glm::mat4 lightMat;
+    glm::mat4 viewMat;
     glm::mat4 projMat;
-    struct pointLight lightData;
+    struct DirectionalLight lightData;
     bool on;
     
     unsigned int shadowMapFBO; //frame buffer obj

@@ -2,7 +2,7 @@
 
 uniform mat4 vpMat;
 uniform mat4 modelMat;
-uniform mat4 lightMat;
+uniform mat4 lightPOVMat;
 
 in vec3 vtxPos;
 in vec3 vtxColour;
@@ -14,28 +14,29 @@ out fragmentAttributes {
     vec3 colour;
     vec3 normal;
     //vec2 texture;
-    vec4 lightPosition; // posLightPOV
+    vec4 posFromLightPOV;
 } frag;
 
 
 void main() {/**/
-    mat4 m;
-    m = transpose(inverse(modelMat));
-    vec3 n = normalize(vtxNormal);
-    
-    frag.normal = n;
-    frag.normal = normalize((m * vec4(n, 0)).xyz);
-    
+    // compute fragment position
     gl_Position = modelMat * vec4(vtxPos, 1);
     frag.position = gl_Position.xyz;
     gl_Position = vpMat * gl_Position;
-    
+
+    // compute fragment normal
+    mat4 m = transpose(inverse(modelMat));
+    vec3 n = normalize(vtxNormal);
+    frag.normal = normalize((m * vec4(n, 0)).xyz);
+
+    // compute fragment colour
     frag.colour = vtxColour;
     
+    // compute fragment texture coordinates
     //frag.texture = vtxTextureCoordinates;
 
-    // Calculates the position of the light fragment for the fragment shader
-	frag.lightPosition = lightMat * vec4(frag.position, 1.0f);/**/
+    // compute fragment position from the light's POV
+	frag.posFromLightPOV = lightPOVMat * vec4(frag.position, 1.0f);/**/
     
     
     /*frag.colour = vtxColour;
