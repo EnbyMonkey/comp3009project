@@ -21,16 +21,16 @@ out fragmentAttributes {
 void main() {
     mat4 m;
     m = transpose(inverse(modelMat));
-    vec3 n = normalize(vtxNormal);
     
+    vec3 n = normalize(vtxNormal);
     frag.normal = n;
     frag.normal = normalize((m * vec4(n, 0)).xyz);
+    frag.colour = vtxColour;
     
     gl_Position = modelMat * vec4(vtxPos, 1);
     frag.position = gl_Position.xyz;
     gl_Position = vpMat * gl_Position;
     
-    frag.colour = vtxColour;
     
     /*gl_Position = vpMat * modelMat * vec4(vtxPos, 1.0);
     

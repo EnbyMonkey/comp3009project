@@ -27,6 +27,7 @@ Camera::~Camera() {}
  */
 void Camera::updateViewMat() {
     viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    //viewMat = glm::lookAt(position, glm::vec3(0, 0, 0), upVector); // for debugging
 }
 
 
