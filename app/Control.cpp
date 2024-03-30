@@ -86,8 +86,7 @@ int Control::init() {
 
     
     //set the camera initial position
-    cam = new Camera();
-    cam->setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
+    cam = new Camera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
     
     
     //set shader uniforms that do not change
@@ -201,13 +200,12 @@ void Control::render() {
     unsigned int shadowFBO, shadowMap;
     
     
-    //first pass: light pov
+    //first pass: light pov (move out of render?)
     depthShader->use();
     
     //set up for shadow map
-    shadowFBO = light->getShadowBuffer();
-    //glEnable(GL_DEPTH_TEST);
     glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
+    shadowFBO = light->getShadowBuffer();
     glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
     glClear(GL_DEPTH_BUFFER_BIT);
     
@@ -418,6 +416,7 @@ void Control::keyboard(unsigned char key, int x, int y) {
     case 'Z':
         cam->zoomOut();
         break;
+
     default:
 
         break;
@@ -439,16 +438,16 @@ void Control::keyboard(unsigned char key, int x, int y) {
 void Control::specialKeyboard(int key, int x, int y) {
     switch (key) {
         case GLUT_KEY_LEFT:
-            cam->rotate(ROLL, (float)15);
+            cam->rotate(glm::vec3(0, 1, 0));
             break;
         case GLUT_KEY_RIGHT:
-            cam->rotate(ROLL, (float)-15);
+            cam->rotate(glm::vec3(0, -1, 0));
             break;
         case GLUT_KEY_UP:
-            cam->rotate(PITCH, (float)15);
+            cam->rotate(glm::vec3(-1, 0, 0));
             break;
         case GLUT_KEY_DOWN:
-            cam->rotate(PITCH, (float)-15);
+            cam->rotate(glm::vec3(1, 0, 0));
             break;
     }
     
