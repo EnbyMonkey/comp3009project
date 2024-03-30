@@ -89,6 +89,19 @@ int Control::init() {
     cam = new Camera();
     cam->setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
     
+    
+    //set shader uniforms that do not change
+    glm::mat4 lightPOVMat = light->getLightPOV();
+    depthShader->use();
+    depthShader->setMat4("lightPOVMat", lightPOVMat);
+    
+    lightShader->use();
+    lightShader->setMat4("lightPOVMat", lightPOVMat);
+    
+    lightShader->setInt("shadowMap", 0);
+    
+    loadLights(); //send light attributes
+    
     return 0;
 }
 
@@ -183,15 +196,13 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
  * Display the current window
  */
 void Control::render() {
-    glm::mat4 viewMat, projMat, vpMat, lightPOVMat;
+    glm::mat4 viewMat, projMat, vpMat;
     glm::vec3 viewPos;
     unsigned int shadowFBO, shadowMap;
     
     
     //first pass: light pov
     depthShader->use();
-    lightPOVMat = light->getLightPOV();
-    depthShader->setMat4("lightPOVMat", lightPOVMat);
     
     //set up for shadow map
     shadowFBO = light->getShadowBuffer();
@@ -261,10 +272,9 @@ void Control::render() {
     /**/lightShader->use();
     
     //set up shadow map texture
-    shadowMap = light->getShadowTexture();
     glActiveTexture(GL_TEXTURE0);
+    shadowMap = light->getShadowTexture();
     glBindTexture(GL_TEXTURE_2D, shadowMap);
-    lightShader->setInt("shadowMap", 0);
     
     //get the view and projection matrices
     viewPos = cam->getPosition();
@@ -274,9 +284,6 @@ void Control::render() {
     
     lightShader->setVec3("viewPos", viewPos);
     lightShader->setMat4("vpMat", vpMat);
-    lightShader->setMat4("lightPOVMat", lightPOVMat);
-        
-    loadLights(); //send light attributes
     
     //render the objects
     renderObjects(lightShader, LIGHT);
