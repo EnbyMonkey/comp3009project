@@ -3,8 +3,8 @@
 /** Constructor **/
 Light::Light(glm::vec3 position, float ambient, float specular) {
     //test values for these to see what works best
-    viewMat = glm::lookAt((float)100 * position, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-    projMat = glm::ortho(-2000.0f, 2000.0f, -2000.0f, 2000.0f, -0.1f, 1000.0f);
+    viewMat = glm::lookAt((float)500 * position, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    projMat = glm::ortho(-200.0f, 200.0f, -200.0f, 200.0f, -0.1f, 1000.0f);
     //projMat = glm::ortho(0.0f, (float)WINDOW_WIDTH, (float)WINDOW_HEIGHT, 0.0f, 0.1f, 1000.0f);
     
     lightData.position = position;

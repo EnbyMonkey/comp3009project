@@ -20,9 +20,8 @@ out fragmentAttributes {
 
 void main() {/**/
     // compute fragment position
-    gl_Position = modelMat * vec4(vtxPos, 1);
-    frag.position = gl_Position.xyz;
-    gl_Position = vpMat * gl_Position;
+    gl_Position = vpMat * modelMat * vec4(vtxPos, 1);
+    frag.position = (modelMat * vec4(vtxPos, 1)).xyz;
 
     // compute fragment normal
     mat4 m = transpose(inverse(modelMat));
@@ -36,11 +35,11 @@ void main() {/**/
     //frag.texture = vtxTextureCoordinates;
 
     // compute fragment position from the light's POV
-	frag.posFromLightPOV = lightPOVMat * vec4(frag.position, 1.0f);/**/
+	frag.posFromLightPOV = lightPOVMat * modelMat * vec4(vtxPos, 1.0f);/**/ // recompute from vtxPos just to be safe
     
     
     /*frag.colour = vtxColour;
     //gl_Position = lightPOVMat * modelMat * vec4(vtxPos, 1);
     //gl_Position = vpMat * modelMat * vec4(vtxPos, 1);*/
-    gl_Position = lightPOVMat * modelMat * vec4(vtxPos, 1);
+    //gl_Position = lightPOVMat * modelMat * vec4(vtxPos, 1);
 }

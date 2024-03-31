@@ -6,7 +6,7 @@ Cube::~Cube() {}
 Cube::Cube(std::map<std::string, GLuint> attribs) {
     //set vertex info
     //                    position         colour
-    /*Vertex vertices[] = {{{-1, -1,  1, 1}, {1, 0.8, 0, 1}},
+    Vertex vertices[] = {{{-1, -1,  1, 1}, {1, 0.8, 0, 1}},
                          {{ 1, -1,  1, 1}, {1, 0.8, 0, 1}},
                          {{ 1,  1,  1, 1}, {1, 0.8, 0, 1}},
                          {{-1,  1,  1, 1}, {1, 0.8, 0, 1}},
@@ -46,7 +46,7 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
     
     
     /* calculate normal for the first triangle of each face
-       and add it to the adjacent vertices' normals *//*
+       and add it to the adjacent vertices' normals */
     for(int i = 0; i < this->indices.size(); i += 6) {
         Vertex* v[3];
         
@@ -63,8 +63,8 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
         
         //add face normal to relavent vertices
         for(int j = 0; j < 3; j++) { v[j]->normal += norm; }
-    }*/
-    
+    }
+    /*
     int i, j, k;
     int numRows;
     int numCols;
@@ -129,7 +129,7 @@ Cube::Cube(std::map<std::string, GLuint> attribs) {
             this->indices.push_back((i + 1) * (numCols + 1) + j + 1);
             this->indices.push_back((i + 1) * (numCols + 1) + j);
         }
-    }
+    }*/
     
 
     //set material

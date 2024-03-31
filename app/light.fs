@@ -34,49 +34,20 @@ void main2() {
     colour = vec4(frag.colour, 1);
 }
 
-void main1() {
-    // compute light stuff
-   // vec3 viewPos2 = light.direction;
-
-    // ambient
-    vec3 ambient = light.ambient * material.ambient * frag.colour;
-
-    // diffuse
-    vec3 lightDir = normalize(-light.direction);
-    vec3 normal = normalize(frag.normal);
-    float diff = max(dot(normal, -lightDir), 0);
-    diff = clamp(dot(normal, -lightDir), 0, 1);
-    vec3 diffuse = diff * material.diffuse * frag.colour;
-
-    // specular
-    vec3 viewDir = normalize(viewPos - frag.position);
-    float spec = 0;
-
-    // half-vector
-    vec3 halfwayDir = normalize(-lightDir + viewDir);
-    spec = max(dot(normal, halfwayDir), 0);
-    spec = pow(spec, light.specular);
-    
-    vec3 specular = spec * material.specular * frag.colour;
-    
-    // final colour value
-    colour = vec4(ambient + diffuse + specular, 1);
-    
-}
-
-
 void main() {
-    // compute light stuff
+   // compute light stuff
 
     // ambient
     vec3 ambient = light.ambient * material.ambient * frag.colour;
+    //vec3 ambient = vec3(0); // for debugging
 
     // diffuse
-    vec3 lightDir = normalize(light.direction);
-    vec3 normal = normalize(frag.normal);
-    float diff = max(dot(normal, -lightDir), 0);
-    diff = clamp(dot(normal, -lightDir), 0, 1);
+    vec3 lightDir = normalize(light.direction); // get light direction ( = - light position)
+    vec3 normal = normalize(frag.normal); // normalize fragment normal
+    float diff = clamp(dot(normal, -lightDir), 0, 1);
+
     vec3 diffuse = diff * material.diffuse * frag.colour;
+    //vec3 diffuse = vec3(0.1);
 
     // specular
     vec3 viewDir = normalize(viewPos - frag.position);
@@ -87,6 +58,38 @@ void main() {
     spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
     
     vec3 specular = spec * material.specular * frag.colour;
+    
+    // final colour value
+    colour = vec4(ambient + diffuse + specular, 1);
+    
+}
+
+
+void main1() {
+    // compute light stuff
+
+    // ambient
+    vec3 ambient = light.ambient * material.ambient * frag.colour;
+    //vec3 ambient = vec3(0); // for debugging
+
+    // diffuse
+    vec3 lightDir = normalize(light.direction); // get light direction ( = - light position)
+    vec3 normal = normalize(frag.normal); // normalize fragment normal
+    float diff = clamp(dot(normal, -lightDir), 0, 1);
+
+    vec3 diffuse = diff * material.diffuse * frag.colour;
+
+
+    // specular
+    vec3 viewDir = normalize(viewPos - frag.position);
+    float spec = 0;
+
+    // half-vector
+    vec3 halfwayDir = normalize(-lightDir + viewDir);
+    spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
+    
+    vec3 specular = spec * material.specular * frag.colour;
+    
     
     // calculate shadow
     float shadow = 0;
@@ -99,7 +102,7 @@ void main() {
 
         // check if neighbouring pixels will be in shadow
         // if so, increase shadow at this pixel to create more realistic shadowing
-        /**/int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
+        int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
         vec2 pixelSize = 1 / textureSize(shadowMap, 0);
 
         // we're essentially applying a 5x5 avergaing filter at the current pixel
@@ -116,14 +119,15 @@ void main() {
         }
         shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average/**/
         //simple test
-        /*float closestDepth = texture(shadowMap, lightPOVCoordinates.xy).r;
+        float closestDepth = texture(shadowMap, lightPOVCoordinates.xy).r;
         if (currDepth > closestDepth) {
             shadow = 1;
-        }*/
+        }
     }
 
     // final colour value
-    colour = vec4(ambient + diffuse * (1 - shadow) + specular * (1 - shadow), 1);
+    //colour = vec4(ambient + diffuse * (1 - shadow) + specular * (1 - shadow), 1); // to debug light
+    colour = vec4(ambient + diffuse + specular, 1);
     
     //colour = vec4(0 + shadow, 0 + shadow, 0 + shadow, 0 + shadow);
     

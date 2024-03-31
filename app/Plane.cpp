@@ -33,7 +33,7 @@ Plane::Plane(std::map<std::string, unsigned int> attribs) {
 
 
     // set material
-    material.ambient = 0.2;
+    material.ambient = 0.5;
     material.diffuse = 0.75;
     material.specular = 0.8;
     material.radiation = 0.5;

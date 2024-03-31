@@ -14,7 +14,7 @@ Camera::Camera():
     fieldOfView(60),
     aspectRatio(1.0) //change to window size (define?)
 {
-    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    viewMat = glm::lookAt(position, glm::vec3(0), upVector);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
@@ -29,7 +29,7 @@ Camera::Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector):
 {
     setCamera(position, lookAtPoint, upVector);
     
-    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    viewMat = glm::lookAt(position, lookAtPoint, upVector);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
@@ -43,6 +43,7 @@ Camera::~Camera() {}
 void Camera::updateViewMat() {
     //viewMat = glm::lookAt(position, position + lookAtVector, upVector);
     viewMat = glm::lookAt(position, glm::vec3(0, 0, 0), upVector);
+    std::cout << "upVector: (" << upVector.x << ", " << upVector.y << ", " << upVector.z << ")" << std::endl;
 }
 
 
@@ -97,7 +98,7 @@ glm::vec3 Camera::getPosition(void) { return position; }
 void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector) {
     this->position = position;
     this->upVector = glm::normalize(upVector);
-    this->lookAtVector = glm::normalize(lookAtPoint - position);
+    //this->lookAtVector = glm::normalize(lookAtPoint - position);
     
     updateViewMat();
 }
@@ -112,7 +113,7 @@ void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVe
  *   z - new lookAt z position
  */
 void Camera::setLookAtPoint(float x, float y, float z) {
-    lookAtVector = glm::vec3(x, y, z) - position;
+    //lookAtVector = glm::vec3(x, y, z) - position;
     updateViewMat();
 }
 
@@ -159,7 +160,7 @@ void Camera::rotate(int axis, float degrees) {
     if(axis == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
     if(axis == YAW) rotationVec = upVector;
     
-    lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
+    //lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
     upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
     
     updateViewMat();
