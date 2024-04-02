@@ -30,7 +30,7 @@ uniform sampler2D shadowMap;
 
 out vec4 colour;
 
-void main2() {
+void main3() {
     colour = vec4(frag.colour, 1);
 }
 
@@ -65,7 +65,7 @@ void main() {
 }
 
 
-void main1() {
+void main5() {
     // compute light stuff
 
     // ambient
@@ -119,10 +119,10 @@ void main1() {
         }
         shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average/**/
         //simple test
-        float closestDepth = texture(shadowMap, lightPOVCoordinates.xy).r;
+        /*float closestDepth = texture(shadowMap, lightPOVCoordinates.xy).r;
         if (currDepth > closestDepth) {
             shadow = 1;
-        }
+        }*/
     }
 
     // final colour value
@@ -146,4 +146,14 @@ void main1() {
                                  
     colour = vec4(vec3(depth), 1);*/
     
+    /*shadow = 0;
+    vec3 uv = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w;
+    uv = (uv + 1) / 2;
+    float currDepth = uv.z;
+    
+    float closestDepth = texture(shadowMap, uv.xy).r;
+    if (currDepth < closestDepth) {
+        shadow = 1;
+    }
+    colour = vec4(vec3(shadow), 1);*/
 }

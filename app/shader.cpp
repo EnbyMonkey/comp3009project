@@ -138,7 +138,6 @@ void Shader::setInt(const std::string& name, const int num) {
 int Shader::printShaderStatus(void)
 {
     int rc;
-
     glGetProgramiv(shaderProgramID, GL_LINK_STATUS, &rc);
 
     if (rc != GL_TRUE) {
@@ -161,7 +160,7 @@ int Shader::printShaderStatus(void)
     glGetProgramiv(shaderProgramID, GL_VALIDATE_STATUS, &rc);
     if (rc == 0) {
         //fprintf(stderr, "shader is valid status = %d \n", rc);
-        printf( "shader is valid status = %d \n", rc);
+        printf( "shader %u is valid status = %d \n", shaderProgramID, rc);
     }
     else {
         //fprintf(stderr, "shader is not valid status = %d \n", rc);

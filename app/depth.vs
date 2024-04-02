@@ -1,10 +1,10 @@
 #version 330
 
-in vec3 pos;
+layout(location = 0) in vec4 vtxPos;
 
 uniform mat4 lightPOVMat;
 uniform mat4 modelMat;
 
 void main() {
-    gl_Position = lightPOVMat * modelMat * vec4(pos, 1);
+    gl_Position = lightPOVMat * modelMat * vtxPos;
 }

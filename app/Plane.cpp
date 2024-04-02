@@ -1,9 +1,7 @@
 #include "Plane.h"
 
-Plane::Plane() {};
-Plane::~Plane() {};
 
-Plane::Plane(std::map<std::string, unsigned int> attribs) {
+Plane::Plane() {
     // set vertex info
                             // position     color
     Vertex vertices[] = { {{ 1, 0,  1, 1}, {1., 0.0, 0.0, 1}},
@@ -39,7 +37,7 @@ Plane::Plane(std::map<std::string, unsigned int> attribs) {
     material.radiation = 0.5;
 
     //send the vertex & index info to buffers
-    initBuffers(attribs);
+    initBuffers();
 
     // set initial model transformation
     glm::mat4 scaleMat = glm::mat4(1);
@@ -49,5 +47,6 @@ Plane::Plane(std::map<std::string, unsigned int> attribs) {
     modelMat = translationMat * scaleMat * modelMat;
 }
 
+Plane::~Plane() {};
 
 void Plane::render() { Model::render(); }

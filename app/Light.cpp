@@ -4,8 +4,8 @@
 Light::Light(glm::vec3 position, float ambient, float specular) {
     //test values for these to see what works best
     viewMat = glm::lookAt((float)500 * position, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    //projMat = glm::ortho(-(float)WINDOW_WIDTH/2, (float)WINDOW_WIDTH/2, -(float)WINDOW_HEIGHT/2, (float)WINDOW_HEIGHT/2, 0.1f, 1000.0f);
     projMat = glm::ortho(-200.0f, 200.0f, -200.0f, 200.0f, -0.1f, 1000.0f);
-    //projMat = glm::ortho(0.0f, (float)WINDOW_WIDTH, (float)WINDOW_HEIGHT, 0.0f, 0.1f, 1000.0f);
     
     lightData.position = position;
     lightData.direction = -position;
@@ -22,13 +22,15 @@ Light::~Light() {}
 
 
 void Light::setShadowBuffer() {
+    glGenFramebuffers(1, &shadowMapFBO);
     
-    //create texture handle, bind & load it
+    // generate the texture
     glGenTextures(1, &shadowMap);
     glBindTexture(GL_TEXTURE_2D, shadowMap);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, MAP_WIDTH, MAP_HEIGHT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, 1024, 1024, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     
+/*
     //define texture min & max properties
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -46,13 +48,23 @@ void Light::setShadowBuffer() {
     glGenFramebuffers(1, &shadowMapFBO);
     glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
 
+*/
+    // set the repeat behaviour
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    // set the sampling behaviour
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
     //set frame buffer to texture created
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMap, 0);
     
     //check buffer for errors
     if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        printf("Frame buffer error.\n");
+        printf("Frame buffer error: %d \n", glCheckFramebufferStatus(GL_FRAMEBUFFER));
     }
+    
     
     //not rendering colour
     glReadBuffer(GL_NONE);

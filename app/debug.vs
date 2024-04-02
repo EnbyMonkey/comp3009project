@@ -1,11 +1,18 @@
 #version 330
 
-layout (location = 0) in vec3 pos;
-layout (location = 1) in vec2 texCoords;
+uniform mat4 modelMat;
+uniform mat4 lightPOVMat;
 
-out vec2 outTex;
+layout(location = 0) in vec4 vtxPos;
+layout(location = 1) in vec3 vtxColour;
+layout(location = 2) in vec3 vtxNormal;
 
-void main() {
-    outTex = texCoords;
-    gl_Position = vec4(pos, 1);
+out vec3 fragColour;
+
+void main(){
+    // transform the vertex position
+    gl_Position = lightPOVMat * modelMat * vtxPos;
+
+    // set the colour
+    fragColour = vtxColour;
 }

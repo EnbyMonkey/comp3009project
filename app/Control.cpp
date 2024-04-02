@@ -74,13 +74,10 @@ int Control::init() {
     
     //create light
     light = new Light(glm::vec3(0, 0, -1), 0.25, 40);
-    
-    // attribute locations are required for vertex array setup stuff
-    std::map<std::string, unsigned int> attribs = lightShader->getAttribLocations();
 
     //init geoms of all models
-    models.push_back(new Cube(attribs));
-    models.push_back(new Plane(attribs));
+    models.push_back(new Cube());
+    models.push_back(new Plane());
 
     
     //set the camera initial position
@@ -99,10 +96,21 @@ int Control::init() {
     
     loadLights(); //send light attributes
     
+
     // for debugging lights
-    glm::vec3 lightPos = light->getLightInfo().position;
+    /*glm::vec3 lightPos = light->getLightInfo().position;
     lightShader->setVec3("viewPos", lightPos);
-    lightShader->setMat4("vpMat", lightPOVMat);
+    lightShader->setMat4("vpMat", lightPOVMat);*/
+
+    
+    debugShader->use();
+    debugShader->setMat4("lightPOVMat", lightPOVMat);
+    
+    
+    lightShader->printShaderStatus();
+    depthShader->printShaderStatus();
+    debugShader->printShaderStatus();
+
     
     return 0;
 }
@@ -202,64 +210,31 @@ void Control::render() {
     glm::vec3 viewPos;
     unsigned int shadowFBO, shadowMap;
     
+    /**glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
+    debugShader->use();
+    
+    projMat = cam->getProjectionMatrix(NULL);
+    viewMat = cam->getViewMatrix(NULL);
+    vpMat = projMat * viewMat;
+    debugShader->setMat4("lightPOVMat", vpMat);
+    
+    renderObjects(debugShader, DEPTH);
+    checkError();/***/
+    
+    /**/
     //first pass: light pov (move out of render?)
     depthShader->use();
     
     //set up for shadow map
-    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
     shadowFBO = light->getShadowBuffer();
     glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
-    glClear(GL_DEPTH_BUFFER_BIT);
+    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     //render the objects
     renderObjects(depthShader, DEPTH);
-    
-    printf("Depth shader:\n");
-    depthShader->printShaderStatus();
     checkError();
-    
-    
-    /*debug*/
-    /*debugShader->use();
-    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glActiveTexture(GL_TEXTURE0);
-    
-    shadowMap = light->getShadowTexture();
-    glBindTexture(GL_TEXTURE_2D, shadowMap);
-    debugShader->setInt("depthMap", 0);
-    
-    unsigned int quadVAO = 0;
-    unsigned int quadVBO;
-    if (quadVAO == 0)
-        {
-            float quadVertices[] = {
-                // positions        // texture Coords
-                -1.0f,  1.0f, 0.0f, 0.0f, 1.0f,
-                -1.0f, -1.0f, 0.0f, 0.0f, 0.0f,
-                 1.0f,  1.0f, 0.0f, 1.0f, 1.0f,
-                 1.0f, -1.0f, 0.0f, 1.0f, 0.0f,
-            };
-            // setup plane VAO
-            glGenVertexArrays(1, &quadVAO);
-            glGenBuffers(1, &quadVBO);
-            glBindVertexArray(quadVAO);
-            glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-            glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
-            glEnableVertexAttribArray(0);
-            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-            glEnableVertexAttribArray(1);
-            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
-        }
-        glBindVertexArray(quadVAO);
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-        glBindVertexArray(0);
-    
-    printf("\n\ndebug shader:\n");
-    debugShader->printShaderStatus();
-    checkError();*/
     
     
     //reset to defaults for colour buffer
@@ -289,9 +264,6 @@ void Control::render() {
         
     //render the objects
     renderObjects(lightShader, LIGHT);
-    
-    printf("\n\nLight shader:\n");
-    lightShader->printShaderStatus();
     checkError();/**/
     
     glutSwapBuffers();
@@ -303,7 +275,7 @@ void Control::renderObjects(Shader *shader, int type) {
         glm::mat4 modelMat;
         
         modelMat = models[i]->getModelMat();
-        lightShader->setMat4("modelMat", modelMat);
+        shader->setMat4("modelMat", modelMat);
         
         if(type == LIGHT) loadMaterial(models[i]);
         

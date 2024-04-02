@@ -43,7 +43,6 @@ Camera::~Camera() {}
 void Camera::updateViewMat() {
     //viewMat = glm::lookAt(position, position + lookAtVector, upVector);
     viewMat = glm::lookAt(position, glm::vec3(0, 0, 0), upVector);
-    std::cout << "upVector: (" << upVector.x << ", " << upVector.y << ", " << upVector.z << ")" << std::endl;
 }
 
 

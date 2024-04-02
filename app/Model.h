@@ -49,7 +49,8 @@ public:
 
 	// methods
 	virtual void render();
-	void initBuffers(std::map<std::string, unsigned int> attribs);
+    void initBuffers();
+	//void initBuffers(std::map<std::string, unsigned int> attribs);
 
 	glm::mat4 getModelMat();
     struct material getMaterial();
