@@ -46,8 +46,14 @@
 #define PITCH 2
 #define YAW 3
 
+//render types
 #define DEPTH 0
 #define LIGHT 1
+
+//texture ids
+#define SHADOW_TEX_LOC 0
+#define MODEL_TEX_LOC 1
+
 
 //here for now for debug
 inline void checkError() {

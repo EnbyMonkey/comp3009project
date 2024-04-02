@@ -81,7 +81,7 @@ int Control::init() {
 
     
     //set the camera initial position
-    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
+    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
     
     
     //set shader uniforms that do not change
@@ -89,26 +89,24 @@ int Control::init() {
     depthShader->use();
     depthShader->setMat4("lightPOVMat", lightPOVMat);
     
+    debugShader->use();
+    debugShader->setMat4("lightPOVMat", lightPOVMat);
+    
     lightShader->use();
     lightShader->setMat4("lightPOVMat", lightPOVMat);
     
-    lightShader->setInt("shadowMap", 0);
+    lightShader->setInt("shadowMap", SHADOW_TEX_LOC);
+    lightShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     loadLights(); //send light attributes
     
     
-    debugShader->use();
-    debugShader->setMat4("lightPOVMat", lightPOVMat);
     
     
     lightShader->printShaderStatus();
     depthShader->printShaderStatus();
     debugShader->printShaderStatus();
     
-    printf("\nt:\n");
-    Texture *t1 = new Texture();
-    Texture *t2 = new Texture();
-    printf("%d %d", t1->getNum(), t2->getNum());
 
     
     return 0;
@@ -209,25 +207,25 @@ void Control::render() {
     glm::vec3 viewPos;
     unsigned int shadowFBO, shadowMap;
     
-    /**glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    /*glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     debugShader->use();
     renderObjects(debugShader, DEPTH);
-    checkError();/***/
+    checkError();*/
     
-    /**/
-    //first pass: light pov (move out of render?)
+    
+    //first pass: light pov
     depthShader->use();
     
     //set up for shadow map
-    shadowFBO = light->getShadowBuffer();
-    glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
-    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
+    light->setShadowBuffer();
+    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT); //move?
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     //render the objects
     renderObjects(depthShader, DEPTH);
     checkError();
+    
     
     
     //reset to defaults for colour buffer
@@ -238,12 +236,10 @@ void Control::render() {
     
     
     //second pass: camera pov
-    /**/lightShader->use();
+    lightShader->use();
     
     //set up shadow map texture
-    glActiveTexture(GL_TEXTURE0);
-    shadowMap = light->getShadowTexture();
-    glBindTexture(GL_TEXTURE_2D, shadowMap);
+    light->activateShadowMap();
     
     //get the view and projection matrices
     viewPos = cam->getPosition();
@@ -257,7 +253,7 @@ void Control::render() {
         
     //render the objects
     renderObjects(lightShader, LIGHT);
-    checkError();/**/
+    checkError();
     
     glutSwapBuffers();
 }

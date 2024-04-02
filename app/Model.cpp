@@ -50,10 +50,18 @@ struct material Model::getMaterial() {
     return material;
 }
 
+
+void Model::setTexture(Texture *texture) {
+    this->texture = texture;
+}
+
+
 /**
 * Render the model using triangles via indicies
 */
 void Model::render() {
+    if(texture != NULL) texture->bind(MODEL_TEX_LOC);
+    
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, (int) indices.size(), GL_UNSIGNED_INT, NULL);
     glBindVertexArray(0);

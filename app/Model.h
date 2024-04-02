@@ -5,6 +5,7 @@
 // this header is the intellectual property of me.
 
 #include "defs.h"
+#include "Texture.h"
 
 #include <vector>
 
@@ -30,11 +31,17 @@ struct Vertex {
         this->colour = colour;
         this->normal = normal;
     }
+    Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour, const glm::vec2 uv) {
+        this->pos = pos;
+        this->colour = colour;
+        this->normal = normal;
+        this->uv = uv;
+    }
 
     glm::vec4 pos;
-    glm::vec3 normal; //implement these later
+    glm::vec3 normal;
     glm::vec4 colour;
-    //texture here probably
+    glm::vec2 uv;
 };
 typedef struct Vertex Vertex;
 
@@ -55,6 +62,7 @@ public:
 	glm::mat4 getModelMat();
     struct material getMaterial();
 	
+    void setTexture(Texture *texture);
 
 protected:
 	glm::mat4 modelMat;
@@ -66,9 +74,8 @@ protected:
 
 	Vertices vertices;
 	Indices indices;
-	//impliment uvs later
     
-    //add material here
+    Texture *texture;
 };
 
 

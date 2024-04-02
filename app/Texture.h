@@ -10,22 +10,22 @@ public:
     Texture();
     ~Texture();
 
-    void loadImage(char *imageFileName, GLuint texTarget);
+    //texture creation
+    void loadImage(char *fileName);
     void createDepthMap();
     
-    void bind();
+    void bind(int textureUnit);
+    void bindBuffer(); //bind fbo associated with texture
 
     GLuint getID();
     GLuint getFBO();
     int getLocation();
-    int getNum();
     
     
 private:
-    static inline int textureNum;
     GLuint textureId; //texture handle
     int textureUnit; //texture unit it's bound to
-    GLuint fbo; //frame buffer object associated with if (if applicable)
+    GLuint fbo; //frame buffer object associated with (if applicable)
 };
 
 #endif /* Texture_h */
