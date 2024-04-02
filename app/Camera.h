@@ -1,9 +1,12 @@
 #pragma once
+#ifndef Camera_h
+#define Camera_h
 #include "defs.h"
 
 class Camera {
 public:
     Camera();
+    Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector);
     ~Camera();
     
    
@@ -19,6 +22,7 @@ public:
     
     
     void rotate(int axis, float degrees);
+    void rotate(glm::vec3 axisOfRotation); // angle of rotation is determined by rotateSpeed
     void translate(float x, float y, float z);
     void translate(glm::vec3 dv);
     void move(int dir, float units = 1);
@@ -46,3 +50,5 @@ private:
     
     void updateViewMat();
 };
+
+#endif
