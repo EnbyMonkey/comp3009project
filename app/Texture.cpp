@@ -11,16 +11,91 @@ Texture::Texture() {
 Texture::~Texture() {}
 
 
+/**
+ * Set the texture to an image
+ *
+ * @params
+ *    fileName     the filename of the image to load
+ */
+void Texture::loadImage(char const *fileName) {
+    int width, height;
+    int numChannels, pixelFormat = 0;
+    unsigned char* image = NULL;
+
+    //bind current texture
+    glBindTexture(GL_TEXTURE_2D, textureId);
+
+    
+    //load the image & get info
+    image = stbi_load(fileName, &width, &height, &numChannels, 0);
+    
+    if(image == NULL) {
+        printf("Error loading image. %s\n", stbi_failure_reason());
+        exit(-1);
+    }
+    
+    this->width = width;
+    this->height = height;
+    
+         if (numChannels == 1) pixelFormat = GL_RED;
+    else if (numChannels == 3) pixelFormat = GL_RGB;
+    else if (numChannels == 4) pixelFormat = GL_RGBA;
+    
+    
+    //put image into texture
+    glTexImage2D(GL_TEXTURE_2D, 0, pixelFormat, width, height, 0, pixelFormat, GL_UNSIGNED_BYTE, image);
+
+    //delete image
+    stbi_image_free(image);
+    image = NULL;
+    
+    
+    //set the repeat behaviour
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    
+    //set the sampling behaviour & mipmap
+    glGenerateMipmap(GL_TEXTURE_2D);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+    
+    //add mipmap etc. settings
+}
+
+
+
+/**
+ * In order to render objects that don't have a texture efficiently,
+ * a 1x1 white texture is used so that they can use the same shader
+ */
+void Texture::createDefaultTexture() {
+    width = 1;
+    height = 1;
+    
+    //bind current texture
+    glBindTexture(GL_TEXTURE_2D, textureId);
+
+   //put image into texture
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+
+    //set the repeat behaviour
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+}
+
 
 /**
  * Set the texture to a depth map bound to a fbo
  */
 void Texture::createDepthMap() {
+    width = MAP_WIDTH;
+    height = MAP_HEIGHT;
+    
     // generate the texture
     glGenTextures(1, &textureId);
     glBindTexture(GL_TEXTURE_2D, textureId);
     
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, 1024, 1024, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     
     
     //define texture min & max properties
@@ -55,52 +130,12 @@ void Texture::createDepthMap() {
 
 
 /**
- * Set the texture to an image
+ * Bind the texture to a specific texture unit
  *
  * @params
- *    fileName     the filename of the image to load
+ *    textureUnit  integer from 0 which is the location
+ *                 of the texture
  */
-void Texture::loadImage(char *fileName) {
-    int width, height;
-    int numChannels, pixelFormat = 0;
-    unsigned char* image = NULL;
-
-    //bind current texture
-    glBindTexture(GL_TEXTURE_2D, textureId);
-
-    //load the image & get info
-    image = stbi_load(fileName, &width, &height, &numChannels, 0);
-    
-    if(image == NULL) {
-        printf("Error loading image. %s\n", stbi_failure_reason());
-        exit(-1);
-    }
-    
-         if (numChannels == 1) pixelFormat = GL_RED;
-    else if (numChannels == 3) pixelFormat = GL_RGB;
-    else if (numChannels == 4) pixelFormat = GL_RGBA;
-    
-    //put image into texture
-    glTexImage2D(GL_TEXTURE_2D, 0, pixelFormat, width, height, 0, pixelFormat, GL_UNSIGNED_BYTE, image);
-
-    //delete image
-    stbi_image_free(image);
-    image = NULL;
-    
-    
-    // set the repeat behaviour
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    
-    // set the sampling behaviour
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    
-    //add mipmap etc. settings
-}
-
-
-
 void Texture::bind(int textureUnit) {
     //set the active texture
     glActiveTexture(GL_TEXTURE0 + textureUnit);
@@ -110,8 +145,14 @@ void Texture::bind(int textureUnit) {
     glBindTexture(GL_TEXTURE_2D, textureId);
 }
 
+
+/**
+ * Make the texture's FBO the current frame buffer
+ */
 void Texture::bindBuffer() {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    //set the viewport size to the texture's size
+    glViewport(0, 0, width, height);
 }
 
 

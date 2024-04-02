@@ -21,17 +21,28 @@ typedef struct material material;
 
 struct Vertex {
     Vertex() {}
+    //posiiton & colour
     Vertex(const glm::vec4 pos, const glm::vec4 colour) {
         this->pos = pos;
         this->colour = colour;
         this->normal = glm::vec3(0, 0, 0);
+        this->uv = glm::vec2(0, 0);
     }
-    Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour) {
+    //posiiton, colour, & normal
+    Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec3 normal) {
         this->pos = pos;
         this->colour = colour;
         this->normal = normal;
+        this->uv = glm::vec2(0, 0);
     }
-    Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour, const glm::vec2 uv) {
+    //posiiton, colour, & uv
+    Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec2 uv) {
+        this->pos = pos;
+        this->colour = colour;
+        this->uv = uv;
+    }
+    //posiiton, colour, normal, & uv
+    Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec3 normal, const glm::vec2 uv) {
         this->pos = pos;
         this->colour = colour;
         this->normal = normal;
@@ -57,7 +68,6 @@ public:
 	// methods
 	virtual void render();
     void initBuffers();
-	//void initBuffers(std::map<std::string, unsigned int> attribs);
 
 	glm::mat4 getModelMat();
     struct material getMaterial();

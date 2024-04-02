@@ -11,7 +11,8 @@ public:
     ~Texture();
 
     //texture creation
-    void loadImage(char *fileName);
+    void loadImage(char const *fileName);
+    void createDefaultTexture();
     void createDepthMap();
     
     void bind(int textureUnit);
@@ -23,6 +24,9 @@ public:
     
     
 private:
+    float width; //texture dimensions
+    float height;
+    
     GLuint textureId; //texture handle
     int textureUnit; //texture unit it's bound to
     GLuint fbo; //frame buffer object associated with (if applicable)

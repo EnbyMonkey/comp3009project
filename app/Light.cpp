@@ -31,12 +31,18 @@ void Light::setDirection(glm::vec3 dir) {
 }
 
 
-void Light::setShadowBuffer() {
+/**
+ * Bind the shadow map buffer
+ */
+void Light::bindShadowBuffer() {
     shadowMap->bindBuffer();
 }
 
 
-void Light::activateShadowMap() {
+/**
+ * Bind the shadow map texture
+ */
+void Light::bindShadowTexture() {
     shadowMap->bind(SHADOW_TEX_LOC);
 }
 

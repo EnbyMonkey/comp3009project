@@ -78,6 +78,14 @@ int Control::init() {
     //init geoms of all models
     models.push_back(new Cube());
     models.push_back(new Plane());
+    
+    Texture *defaultTexture = new Texture();
+    defaultTexture->createDefaultTexture();
+    models[0]->setTexture(defaultTexture);
+    
+    Texture *sandTexture = new Texture();
+    sandTexture->loadImage("sand.jpg");
+    models[1]->setTexture(sandTexture);
 
     
     //set the camera initial position
@@ -205,7 +213,6 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
 void Control::render() {
     glm::mat4 viewMat, projMat, vpMat;
     glm::vec3 viewPos;
-    unsigned int shadowFBO, shadowMap;
     
     /*glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
@@ -217,9 +224,8 @@ void Control::render() {
     //first pass: light pov
     depthShader->use();
     
-    //set up for shadow map
-    light->setShadowBuffer();
-    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT); //move?
+    //bind shadow buffer & clear
+    light->bindShadowBuffer();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     //render the objects
@@ -238,8 +244,8 @@ void Control::render() {
     //second pass: camera pov
     lightShader->use();
     
-    //set up shadow map texture
-    light->activateShadowMap();
+    //bind shadow map texture
+    light->bindShadowTexture();
     
     //get the view and projection matrices
     viewPos = cam->getPosition();

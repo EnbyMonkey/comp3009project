@@ -35,7 +35,11 @@ void Model::initBuffers() {
     
     //link vertex normals
     glEnableVertexAttribArray(2);
-     glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
+     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
+    
+    //link vertex uvs
+    glEnableVertexAttribArray(3);
+     glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, uv));
     
     //release
     glEnableVertexAttribArray(0);
@@ -60,7 +64,7 @@ void Model::setTexture(Texture *texture) {
 * Render the model using triangles via indicies
 */
 void Model::render() {
-    if(texture != NULL) texture->bind(MODEL_TEX_LOC);
+    texture->bind(MODEL_TEX_LOC);
     
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, (int) indices.size(), GL_UNSIGNED_INT, NULL);

@@ -26,12 +26,13 @@
 // perspective here
 // speeds
 
+//window properties
 #define WINDOW_WIDTH 400
 #define WINDOW_HEIGHT 400
 #define WINDOW_POS_X 100
 #define WINDOW_POS_Y 100
 
-//shadow map texture size, check if cals are correct
+//shadow map texture resolution
 #define MAP_WIDTH 1024
 #define MAP_HEIGHT 1024
 

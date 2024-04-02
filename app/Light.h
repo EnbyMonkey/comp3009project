@@ -20,8 +20,8 @@ public:
     ~Light();
     
     void setDirection(glm::vec3 dir);
-    void setShadowBuffer();
-    void activateShadowMap();
+    void bindShadowBuffer();
+    void bindShadowTexture();
     
     glm::mat4 getLightPOV();
     struct DirectionalLight getLightInfo();

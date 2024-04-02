@@ -21,19 +21,23 @@ in fragmentAttributes {
     vec3 position;
     vec3 colour;
     vec3 normal;
-    //vec2 texture;
+    vec2 uv;
     vec4 posFromLightPOV;
 } frag;
 
 uniform vec3 viewPos;
+
 uniform sampler2D shadowMap;
+uniform sampler2D modelTexture;
 
 out vec4 colour;
 
 
 void main() { // compute light stuff
+    vec3 fragColour = texture(modelTexture, frag.uv).rgb * frag.colour;
+    
     // ambient
-    vec3 ambient = light.ambient * material.ambient * frag.colour;
+    vec3 ambient = light.ambient * material.ambient * fragColour;
     //vec3 ambient = vec3(0); // for debugging
     
     // diffuse
@@ -41,7 +45,7 @@ void main() { // compute light stuff
     vec3 normal = normalize(frag.normal); // normalize fragment normal
     float diff = clamp(dot(normal, -lightDir), 0, 1);
     
-    vec3 diffuse = diff * material.diffuse * frag.colour;
+    vec3 diffuse = diff * material.diffuse * fragColour;
     
     
     // specular
@@ -52,7 +56,7 @@ void main() { // compute light stuff
     vec3 halfwayDir = normalize(-lightDir + viewDir);
     spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
     
-    vec3 specular = spec * material.specular * frag.colour;
+    vec3 specular = spec * material.specular * fragColour;
     
     
     // calculate shadow
