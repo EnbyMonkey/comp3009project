@@ -64,8 +64,8 @@ Cube::Cube() {
 
     //set material
     material.ambient = 0.2;
-    material.diffuse = 0.75;
-    material.specular = 0.8;
+    material.diffuse = 0.5;
+    material.specular = 0.5;
     material.radiation = 0.5;
     
     //send the vertex & index info to buffers

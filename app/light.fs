@@ -59,7 +59,7 @@ void main() { // compute light stuff
     float shadow = 0;
     vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w; // convert to clip space
     
-    if (lightPOVCoordinates.z <= 1) { // what is this?!
+    if (lightPOVCoordinates.z <= 1) {
         lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
         float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
         float acne = max(0.025 * (1 - dot(frag.normal, lightDir)), 0.0005); // fiddle until shadow acne is cured
