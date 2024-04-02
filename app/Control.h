@@ -8,6 +8,7 @@
 #include "Cube.h"
 #include "Plane.h"
 #include "Shader.h"
+#include "Texture.h"
 
 
 class Control {

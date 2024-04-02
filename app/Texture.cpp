@@ -3,15 +3,17 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+int textureNum = 0;
 
-Texture::Texture() { glGenTextures(1, &textureId); }
+Texture::Texture() {
+    glGenTextures(1, &textureId);
+    textureNum++;
+    textureUnit = textureNum;
+}
 
 Texture::~Texture() {}
 
 
-
-/**************************************************************************************/
-//  load a texture
 
 
 void Texture::createDepthMap() {
@@ -90,13 +92,12 @@ void Texture::loadImage( char *imageFileName, GLuint texTarget) {
 
 
 
-void Texture::bind(int textureUnit) {
-    //set this to the active texture
-    glActiveTexture(textureUnit);
+void Texture::bind() {
+    //set the active texture
+    glActiveTexture(GL_TEXTURE0 + textureUnit);
     
     //bind the texture to it
-    glBindTexture(GL_TEXTURE_2D, textureId);
-    this->textureUnit = textureUnit;
+    glBindTexture(GL_TEXTURE_2D, textureUnit);
 }
 
 
@@ -105,4 +106,6 @@ GLuint Texture::getID() { return textureId; }
 
 GLuint Texture::getFBO() { return fbo; }
 
-GLuint Texture::getLocation() { return textureUnit - GL_TEXTURE0; }
+int Texture::getLocation() { return textureUnit - GL_TEXTURE0; }
+
+int Texture::getNum() { return textureUnit; }

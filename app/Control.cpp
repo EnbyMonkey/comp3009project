@@ -104,6 +104,11 @@ int Control::init() {
     lightShader->printShaderStatus();
     depthShader->printShaderStatus();
     debugShader->printShaderStatus();
+    
+    printf("\nt:\n");
+    Texture *t1 = new Texture();
+    Texture *t2 = new Texture();
+    printf("%d %d", t1->getNum(), t2->getNum());
 
     
     return 0;
