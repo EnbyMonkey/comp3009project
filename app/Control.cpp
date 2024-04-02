@@ -73,7 +73,7 @@ int Control::init() {
     debugShader = new Shader("debug.vs", "debug.fs");
     
     //create light
-    light = new Light(glm::vec3(0, 0, -1), 0.25, 40);
+    light = new Light(glm::vec3(0.5, 0.25, -1), 0.25, 40);
 
     //init geoms of all models
     models.push_back(new Cube());
@@ -96,12 +96,6 @@ int Control::init() {
     
     loadLights(); //send light attributes
     
-
-    // for debugging lights
-    /*glm::vec3 lightPos = light->getLightInfo().position;
-    lightShader->setVec3("viewPos", lightPos);
-    lightShader->setMat4("vpMat", lightPOVMat);*/
-
     
     debugShader->use();
     debugShader->setMat4("lightPOVMat", lightPOVMat);
@@ -213,12 +207,6 @@ void Control::render() {
     /**glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     debugShader->use();
-    
-    projMat = cam->getProjectionMatrix(NULL);
-    viewMat = cam->getViewMatrix(NULL);
-    vpMat = projMat * viewMat;
-    debugShader->setMat4("lightPOVMat", vpMat);
-    
     renderObjects(debugShader, DEPTH);
     checkError();/***/
     
