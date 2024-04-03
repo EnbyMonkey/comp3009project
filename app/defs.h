@@ -73,7 +73,7 @@ inline void checkError() {
                 printf("GL_INVALID_OPERATION is generated if location does not correspond to a valid uniform variable location for the specified program object.\n\n");
                 break;
             default:
-                printf("openGL unknown error %d\n", rc);
+                printf("openGL other error: %d\n", rc);
             }
 
         } else {

@@ -91,7 +91,9 @@ int Control::init() {
     
     Texture *sandTexture = new Texture();
     sandTexture->loadImage("sand.jpg");
-    models[1]->setTexture(sandTexture, 4);
+    models[1]->setTexture(sandTexture, 10);
+    
+    //set material here?
     
     //now that models are set up, init VAOs
     for(int i = 0; i < models.size(); i++) {
@@ -270,6 +272,13 @@ void Control::render() {
 }
 
 
+/**
+ * Render all models using the specified shader
+ *
+ * @params
+ *   shader   the shader to render objects with
+ *   type     what type of render to complete (light rendering uses material)
+ */
 void Control::renderObjects(Shader *shader, int type) {
     for(int i = 0; i < models.size(); i++) {
         glm::mat4 modelMat;
@@ -285,7 +294,7 @@ void Control::renderObjects(Shader *shader, int type) {
 
 
 /**
- * Send light attributes to shader
+ * Send light attributes to light shader
  */
 void Control::loadLights() {
     struct DirectionalLight lightData;
@@ -298,7 +307,7 @@ void Control::loadLights() {
 
 
 /**
- * Send object material attributes to shader
+ * Send object material attributes to light shader
  */
 void Control::loadMaterial(Model *model) {
     struct material material;

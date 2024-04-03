@@ -3,10 +3,8 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-int textureNum = 0;
 
-Texture::Texture() {
-    glGenTextures(1, &textureId); }
+Texture::Texture() { glGenTextures(1, &textureId); }
 
 Texture::~Texture() {}
 
@@ -72,7 +70,7 @@ void Texture::createDefaultTexture() {
     
     //create white pixel
     unsigned char* texels = new unsigned char[4];
-    std::fill(texels, texels+4, '\377');
+    std::fill(texels, texels+4, '\377'); //fill with "1"
 
     //bind current texture
     glBindTexture(GL_TEXTURE_2D, textureId);
@@ -108,8 +106,8 @@ void Texture::createDepthMap() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
     
-    float borderColour[] = {1, 1, 1, 1};
-    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour); //white border
+    float borderColour[] = {1, 1, 1, 1}; //white border
+    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour);
     
     
     //create & set frame buffer to texture created
