@@ -3,18 +3,33 @@
 
 /** Constructor **/
 Camera::Camera():
-    position(0.0,0.0,0.0),
-    lookAtVector(0.0,0.0,100.0),
+    position(0.0, 0.0, 0.0),
+    lookAtVector(0.0, 0.0, 100.0),
     upVector(0.0,1.0,0.0),
     moveSpeed(1),  //these will be in def later
-    rotateSpeed(1),
+    rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
     nearPlane(0.1),
     farPlane(1000),
     fieldOfView(60),
     aspectRatio(1.0) //change to window size (define?)
 {
-    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    viewMat = glm::lookAt(position, glm::vec3(0), upVector);
+    projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
+}
+
+Camera::Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector):
+    moveSpeed(1),  //these will be in def later
+    rotateSpeed(glm::pi<float>() / 12),
+    zoomSpeed(1),
+    nearPlane(0.1),
+    farPlane(1000),
+    fieldOfView(60),
+    aspectRatio(1.0) //change to window size (define?)
+{
+    setCamera(position, lookAtPoint, upVector);
+    
+    viewMat = glm::lookAt(position, lookAtPoint, upVector);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
@@ -26,7 +41,8 @@ Camera::~Camera() {}
  * Update the view matrix
  */
 void Camera::updateViewMat() {
-    viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    //viewMat = glm::lookAt(position, position + lookAtVector, upVector);
+    viewMat = glm::lookAt(position, glm::vec3(0, 0, 0), upVector);
 }
 
 
@@ -81,7 +97,7 @@ glm::vec3 Camera::getPosition(void) { return position; }
 void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector) {
     this->position = position;
     this->upVector = glm::normalize(upVector);
-    this->lookAtVector = glm::normalize(lookAtPoint - position);
+    //this->lookAtVector = glm::normalize(lookAtPoint - position);
     
     updateViewMat();
 }
@@ -96,7 +112,7 @@ void Camera::setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVe
  *   z - new lookAt z position
  */
 void Camera::setLookAtPoint(float x, float y, float z) {
-    lookAtVector = glm::vec3(x, y, z) - position;
+    //lookAtVector = glm::vec3(x, y, z) - position;
     updateViewMat();
 }
 
@@ -143,9 +159,20 @@ void Camera::rotate(int axis, float degrees) {
     if(axis == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
     if(axis == YAW) rotationVec = upVector;
     
-    lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
+    //lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
     upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
     
+    updateViewMat();
+}
+
+
+void Camera::rotate(glm::vec3 axisOfRotation) {
+    // compute the new up vector
+    // axis of rotation for the up vector is the camera x-axis
+    upVector = glm::rotate(upVector, rotateSpeed, axisOfRotation); // not correct
+
+    // compute new position
+    position = glm::rotate(position, rotateSpeed, axisOfRotation);
     updateViewMat();
 }
 

@@ -25,22 +25,21 @@ Control::~Control() {} // need to implement
 int Control::initOpenGL(int argc, char **argv) {
     //set window position & size
     int windowId;
-    int posX = 100, posY = 100; //put this in defs.h
-    int winWidth = 400, winHeight = 400;
     
     glutInit(&argc, argv);
     
     //initialize OpenGLwindow
     glutInitDisplayMode(UPGRADE_GL | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); 
-    glutInitWindowPosition(posX, posY);
-    glutInitWindowSize(winWidth, winHeight);
+    glutInitWindowPosition(WINDOW_POS_X, WINDOW_POS_Y);
+    glutInitWindowSize(WINDOW_WIDTH, WINDOW_WIDTH);
     windowId = glutCreateWindow("Object in Box with Shadow");
 
     glClearColor(1.0, 1.0, 1.0, 1.0);
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
     glEnable(GL_CULL_FACE);
+    glFrontFace(GL_CCW);
     glCullFace(GL_BACK);
-    glDisable(GL_CULL_FACE);
     
     //setup callbacks
     glutDisplayFunc(Control::renderCB);
@@ -69,14 +68,43 @@ int Control::initOpenGL(int argc, char **argv) {
  */
 int Control::init() {
     //create shader
-    shader = new Shader("cube.vs", "cube.fs");
+    lightShader = new Shader("light.vs", "light.fs");
+    depthShader = new Shader("depth.vs", "depth.fs");
+    debugShader = new Shader("debug.vs", "debug.fs");
+    
+    //create light
+    light = new Light(glm::vec3(0.5, 0.25, -1), 0.25, 40);
 
     //init geoms of all models
-    testObj = new Cube(shader->getAttribLocations()); // attribute locations are required for vertex array setup stuff
+    models.push_back(new Cube());
+    models.push_back(new Plane());
+
     
     //set the camera initial position
-    cam = new Camera();
-    cam->setCamera(glm::vec3(30, 30, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
+    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
+    
+    
+    //set shader uniforms that do not change
+    glm::mat4 lightPOVMat = light->getLightPOV();
+    depthShader->use();
+    depthShader->setMat4("lightPOVMat", lightPOVMat);
+    
+    lightShader->use();
+    lightShader->setMat4("lightPOVMat", lightPOVMat);
+    
+    lightShader->setInt("shadowMap", 0);
+    
+    loadLights(); //send light attributes
+    
+    
+    debugShader->use();
+    debugShader->setMat4("lightPOVMat", lightPOVMat);
+    
+    
+    lightShader->printShaderStatus();
+    depthShader->printShaderStatus();
+    debugShader->printShaderStatus();
+
     
     return 0;
 }
@@ -172,23 +200,102 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
  * Display the current window
  */
 void Control::render() {
-    glm::mat4 modelMat, viewMat, projMat, mvpMat;
-
-    //clear screen
+    glm::mat4 viewMat, projMat, vpMat;
+    glm::vec3 viewPos;
+    unsigned int shadowFBO, shadowMap;
+    
+    /**glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+    debugShader->use();
+    renderObjects(debugShader, DEPTH);
+    checkError();/***/
+    
+    /**/
+    //first pass: light pov (move out of render?)
+    depthShader->use();
+    
+    //set up for shadow map
+    shadowFBO = light->getShadowBuffer();
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
+    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+    
+    //render the objects
+    renderObjects(depthShader, DEPTH);
+    checkError();
+    
+    
+    //reset to defaults for colour buffer
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+    
+    
+    //second pass: camera pov
+    /**/lightShader->use();
+    
+    //set up shadow map texture
+    glActiveTexture(GL_TEXTURE0);
+    shadowMap = light->getShadowTexture();
+    glBindTexture(GL_TEXTURE_2D, shadowMap);
+    
     //get the view and projection matrices
+    viewPos = cam->getPosition();
     projMat = cam->getProjectionMatrix(NULL);
     viewMat = cam->getViewMatrix(NULL);
-    modelMat = testObj->getModelMat();
-    mvpMat = projMat * viewMat * modelMat;
-
-    //render objects
-    shader->use();
-    shader->setMat4("mvpMat", mvpMat);
-    testObj->render();
-
+    vpMat = projMat * viewMat;
+    
+    // comment out when displaying from light POV
+    lightShader->setVec3("viewPos", viewPos);
+    lightShader->setMat4("vpMat", vpMat);
+        
+    //render the objects
+    renderObjects(lightShader, LIGHT);
+    checkError();/**/
+    
     glutSwapBuffers();
+}
+
+
+void Control::renderObjects(Shader *shader, int type) {
+    for(int i = 0; i < models.size(); i++) {
+        glm::mat4 modelMat;
+        
+        modelMat = models[i]->getModelMat();
+        shader->setMat4("modelMat", modelMat);
+        
+        if(type == LIGHT) loadMaterial(models[i]);
+        
+        models[i]->render();
+    }
+}
+
+
+/**
+ * Send light attributes to shader
+ */
+void Control::loadLights() {
+    struct DirectionalLight lightData;
+    lightData = light->getLightInfo();
+    
+    lightShader->setVec3("light.direction", lightData.direction);
+    lightShader->setFloat("light.ambient", lightData.ambient);
+    lightShader->setFloat("light.specular", lightData.specular);
+}
+
+
+/**
+ * Send object material attributes to shader
+ */
+void Control::loadMaterial(Model *model) {
+    struct material material;
+    material = model->getMaterial();
+    
+    lightShader->setFloat("material.ambient", material.ambient);
+    lightShader->setFloat("material.diffuse", material.diffuse);
+    lightShader->setFloat("material.specular", material.specular);
+    lightShader->setFloat("material.radiation", material.radiation);
 }
 
 
@@ -273,6 +380,7 @@ void Control::keyboard(unsigned char key, int x, int y) {
     case 'Z':
         cam->zoomOut();
         break;
+
     default:
 
         break;
@@ -294,16 +402,16 @@ void Control::keyboard(unsigned char key, int x, int y) {
 void Control::specialKeyboard(int key, int x, int y) {
     switch (key) {
         case GLUT_KEY_LEFT:
-            cam->rotate(ROLL, (float)15);
+            cam->rotate(glm::vec3(0, -1, 0));
             break;
         case GLUT_KEY_RIGHT:
-            cam->rotate(ROLL, (float)-15);
+            cam->rotate(glm::vec3(0, 1, 0));
             break;
         case GLUT_KEY_UP:
-            cam->rotate(PITCH, (float)15);
+            cam->rotate(glm::vec3(-1, 0, 0));
             break;
         case GLUT_KEY_DOWN:
-            cam->rotate(PITCH, (float)-15);
+            cam->rotate(glm::vec3(1, 0, 0));
             break;
     }
     
