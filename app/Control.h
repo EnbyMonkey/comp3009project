@@ -7,6 +7,7 @@
 #include "Light.h"
 #include "Cube.h"
 #include "Plane.h"
+#include "PalmTree.h"
 #include "Shader.h"
 #include "Texture.h"
 

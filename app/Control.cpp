@@ -80,7 +80,7 @@ int Control::init() {
 
     
     //create all models
-    models.push_back(new Cube());
+    models.push_back(new PalmTree());
     models.push_back(new Plane());
     
     //set model textures
