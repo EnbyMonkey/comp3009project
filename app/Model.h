@@ -5,6 +5,7 @@
 // this header is the intellectual property of me.
 
 #include "defs.h"
+#include "Texture.h"
 
 #include <vector>
 
@@ -20,21 +21,39 @@ typedef struct material material;
 
 struct Vertex {
     Vertex() {}
+    //posiiton & colour
     Vertex(const glm::vec4 pos, const glm::vec4 colour) {
         this->pos = pos;
         this->colour = colour;
         this->normal = glm::vec3(0, 0, 0);
+        this->uv = glm::vec2(0, 0);
     }
-    Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour) {
+    //posiiton, colour, & normal
+    Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec3 normal) {
         this->pos = pos;
         this->colour = colour;
         this->normal = normal;
+        this->uv = glm::vec2(0, 0);
+    }
+    //posiiton, colour, & uv
+    Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec2 uv) {
+        this->pos = pos;
+        this->colour = colour;
+        this->normal = glm::vec3(0, 0, 0);
+        this->uv = uv;
+    }
+    //posiiton, colour, normal, & uv
+    Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec3 normal, const glm::vec2 uv) {
+        this->pos = pos;
+        this->colour = colour;
+        this->normal = normal;
+        this->uv = uv;
     }
 
     glm::vec4 pos;
-    glm::vec3 normal; //implement these later
+    glm::vec3 normal;
     glm::vec4 colour;
-    //texture here probably
+    glm::vec2 uv;
 };
 typedef struct Vertex Vertex;
 
@@ -50,12 +69,12 @@ public:
 	// methods
 	virtual void render();
     void initBuffers();
-	//void initBuffers(std::map<std::string, unsigned int> attribs);
     void loadObj(std::string filePath);
 
 	glm::mat4 getModelMat();
     struct material getMaterial();
 	
+    void setTexture(Texture *texture, int repeats = 1);
 
 protected:
 	glm::mat4 modelMat;
@@ -67,9 +86,8 @@ protected:
 
 	Vertices vertices;
 	Indices indices;
-	//impliment uvs later
     
-    //add material here
+    Texture *texture;
 };
 
 
