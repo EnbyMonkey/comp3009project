@@ -39,6 +39,7 @@ struct Vertex {
     Vertex(const glm::vec4 pos, const glm::vec4 colour, const glm::vec2 uv) {
         this->pos = pos;
         this->colour = colour;
+        this->normal = glm::vec3(0, 0, 0);
         this->uv = uv;
     }
     //posiiton, colour, normal, & uv
@@ -72,7 +73,7 @@ public:
 	glm::mat4 getModelMat();
     struct material getMaterial();
 	
-    void setTexture(Texture *texture);
+    void setTexture(Texture *texture, int repeats = 1);
 
 protected:
 	glm::mat4 modelMat;

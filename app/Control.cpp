@@ -74,23 +74,30 @@ int Control::init() {
     
     //create light
     light = new Light(glm::vec3(0.5, 0.25, -1), 0.25, 40);
+    
+    //set the camera initial position
+    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 
-    //init geoms of all models
+    
+    //create all models
     models.push_back(new Cube());
     models.push_back(new Plane());
     
+    //set model textures
+    //models without a proper texture use this placeholder
     Texture *defaultTexture = new Texture();
     defaultTexture->createDefaultTexture();
     models[0]->setTexture(defaultTexture);
     
     Texture *sandTexture = new Texture();
     sandTexture->loadImage("sand.jpg");
-    models[1]->setTexture(sandTexture);
+    models[1]->setTexture(sandTexture, 4);
+    
+    //now that models are set up, init VAOs
+    for(int i = 0; i < models.size(); i++) {
+        models[i]->initBuffers();
+    }
 
-    
-    //set the camera initial position
-    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-    
     
     //set shader uniforms that do not change
     glm::mat4 lightPOVMat = light->getLightPOV();
@@ -109,12 +116,10 @@ int Control::init() {
     loadLights(); //send light attributes
     
     
-    
-    
-    lightShader->printShaderStatus();
-    depthShader->printShaderStatus();
-    debugShader->printShaderStatus();
-    
+    //shader debug
+    //lightShader->printShaderStatus();
+    //depthShader->printShaderStatus();
+    //debugShader->printShaderStatus();
 
     
     return 0;

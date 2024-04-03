@@ -5,11 +5,8 @@ Model::Model() {}
 Model::~Model() {}
 
 /**
-* Initialize vertex array and index buffer
-*
-* @params
-*   attribs  map containing
-*/
+ * Initialize vertex array and index buffer
+ */
 void Model::initBuffers() {
     //set vao
     glGenVertexArrays(1, &VAO);
@@ -55,14 +52,22 @@ struct material Model::getMaterial() {
 }
 
 
-void Model::setTexture(Texture *texture) {
+void Model::setTexture(Texture *texture, int repeats) {
+    checkError();
     this->texture = texture;
+    
+    //set number of texture repeats
+    if(repeats > 1) {
+        for (int i = 0; i < this->vertices.size(); i++) {
+            this->vertices[i].uv *= repeats;
+        }
+    }
 }
 
 
 /**
-* Render the model using triangles via indicies
-*/
+ * Render the model using triangles via indicies
+ */
 void Model::render() {
     texture->bind(MODEL_TEX_LOC);
     
@@ -73,11 +78,11 @@ void Model::render() {
 
 
 /**
-* Get the model matrix
-*
-* @return
-*   The model's current location matrix
-*/
+ * Get the model matrix
+ *
+ * @return
+ *   The model's current location matrix
+ */
 glm::mat4 Model::getModelMat() {
     return modelMat;
 }
