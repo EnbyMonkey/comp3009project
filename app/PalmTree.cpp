@@ -1,7 +1,7 @@
 #include "PalmTree.h"
 
 PalmTree::PalmTree() {
-    loadObj("free_palm.obj");
+    loadObj("pyramid.obj");
 
 
     // set material
@@ -13,7 +13,7 @@ PalmTree::PalmTree() {
 
     // set initial model transformation
     glm::mat4 scaleMat = glm::mat4(1);
-    scaleMat = glm::scale(scaleMat, glm::vec3(1024, 1, 1024));
+    scaleMat = glm::scale(scaleMat, glm::vec3(20, 20, 20));
     glm::mat4 translationMat = glm::mat4(1);
     translationMat = glm::translate(translationMat, glm::vec3(0, -25, 0));
     modelMat = translationMat * scaleMat * modelMat;

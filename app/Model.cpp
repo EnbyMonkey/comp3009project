@@ -112,7 +112,7 @@ void Model::loadObj(std::string filePath) {
         tinyobj::real_t vx = attrib.vertices[i + 0];
         tinyobj::real_t vy = attrib.vertices[i + 1];
         tinyobj::real_t vz = attrib.vertices[i + 2];
-        
+        /*
         tinyobj::real_t nx = attrib.normals[i + 0];
         tinyobj::real_t ny = attrib.normals[i + 1];
         tinyobj::real_t nz = attrib.normals[i + 2];
@@ -122,10 +122,11 @@ void Model::loadObj(std::string filePath) {
         
         tinyobj::real_t red = attrib.colors[i + 0];
         tinyobj::real_t green = attrib.colors[i + 1];
-        tinyobj::real_t blue  = attrib.colors[i + 2];
+        tinyobj::real_t blue  = attrib.colors[i + 2]; */
         
-        Vertex vertex = { { vx, vy, vx, 1 }, {red, green, blue, 1}, {nx, ny, nz}, {tx, ty} };
+        Vertex vertex = { { vx, vy, vx, 1 }, {0, 0, 0, 1}, {0, 0, 0}, {0, 0} };
         vertices.push_back(vertex);
+        std::cout << vertices.size() << std::endl;
     }
 
     // Loop over shapes
