@@ -3,17 +3,12 @@
 #ifndef SHADER_H
 #define SHADER_H
 
-#include <GL/glew.h>
-
-#include <string>
 #include <fstream>
 #include <sstream>
 #include <iostream>
 
-#include <GL/glm/glm.hpp>
-#include <GL/glm/gtc/matrix_transform.hpp>
-
 #include "defs.h"
+
 
 class Shader {
 public:
@@ -31,7 +26,10 @@ public:
 	// the opengl example uses setBool, setInt, setFloat, with input params std::string name, value
 	// So you put in the name of the uniform you want to set, and the value
 	void setMat4(const std::string& name, const glm::mat4& mat);
-	
+    void setVec3(const std::string& name, const glm::vec3& vec);
+    void setFloat(const std::string& name, const float num);
+    void setInt(const std::string& name, const int num);
+    int printShaderStatus(void); //temp
 	// attributes
 	GLuint shaderProgramID;
 

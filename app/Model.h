@@ -4,20 +4,18 @@
 
 // this header is the intellectual property of me.
 
-#include "GL/glew.h"
-#ifdef __APPLE__
-#include <GLUT/glut.h>
-#else
-#include "GL/glut.h"
-#endif
-
 #include "defs.h"
 
-#include <string>
 #include <vector>
 
-#include <GL/glm/glm.hpp>
-#include <GL/glm/gtc/matrix_transform.hpp>
+
+struct material {
+    float ambient;
+    float diffuse;
+    float specular;
+    float radiation;
+};
+typedef struct material material;
 
 
 struct Vertex {
@@ -25,7 +23,7 @@ struct Vertex {
     Vertex(const glm::vec4 pos, const glm::vec4 colour) {
         this->pos = pos;
         this->colour = colour;
-        this->normal = glm::vec3(0, 1, 0);
+        this->normal = glm::vec3(0, 0, 0);
     }
     Vertex(const glm::vec4 pos, const glm::vec3 normal, const glm::vec4 colour) {
         this->pos = pos;
@@ -51,13 +49,17 @@ public:
 
 	// methods
 	virtual void render();
-	void initBuffers(std::map<std::string, unsigned int> attribs);
+    void initBuffers();
+	//void initBuffers(std::map<std::string, unsigned int> attribs);
+    void loadObj(std::string filePath);
 
 	glm::mat4 getModelMat();
+    struct material getMaterial();
 	
 
 protected:
 	glm::mat4 modelMat;
+    struct material material;
 
 	GLuint VAO;
 	GLuint vtxVBO;
@@ -66,6 +68,8 @@ protected:
 	Vertices vertices;
 	Indices indices;
 	//impliment uvs later
+    
+    //add material here
 };
 
 

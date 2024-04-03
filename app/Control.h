@@ -4,7 +4,9 @@
 
 #include "defs.h"
 #include "Camera.h"
+#include "Light.h"
 #include "Cube.h"
+#include "Plane.h"
 #include "Shader.h"
 
 
@@ -32,10 +34,13 @@ private:
     static Control* control;
     
     Camera* cam;
-    Shader* shader;
+    Light* light;
+    Shader* lightShader;
+    Shader* depthShader;
+    Shader* debugShader;
 
     // models
-    Cube* testObj;
+    std::vector<Model*> models;
 
     void render();
     void resizeWindow(int width, int height);
@@ -46,6 +51,10 @@ private:
     void passiveMouse(int x, int y); //movement when none
 
     int timer(int operation);
+    
+    void renderObjects(Shader *shader, int type);
+    void loadLights();
+    void loadMaterial(Model *model);
 };
 
 
