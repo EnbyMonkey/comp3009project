@@ -74,36 +74,54 @@ int Control::init() {
     
     //create light
     light = new Light(glm::vec3(0.5, 0.25, -1), 0.25, 40);
-
-    //init geoms of all models
-    models.push_back(new Cube());
-    models.push_back(new Plane());
-
     
     //set the camera initial position
-    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0)); // move to constructor?
+    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+
     
+    //create all models
+    models.push_back(new Cube());
+    models.push_back(new Plane());
+    
+    //set model textures
+    //models without a proper texture use this placeholder
+    Texture *defaultTexture = new Texture();
+    defaultTexture->createDefaultTexture();
+    models[0]->setTexture(defaultTexture);
+    
+    Texture *sandTexture = new Texture();
+    sandTexture->loadImage("sand.jpg");
+    models[1]->setTexture(sandTexture, 10);
+    
+    //set material here?
+    
+    //now that models are set up, init VAOs
+    for(int i = 0; i < models.size(); i++) {
+        models[i]->initBuffers();
+    }
+
     
     //set shader uniforms that do not change
     glm::mat4 lightPOVMat = light->getLightPOV();
     depthShader->use();
     depthShader->setMat4("lightPOVMat", lightPOVMat);
     
+    debugShader->use();
+    debugShader->setMat4("lightPOVMat", lightPOVMat);
+    
     lightShader->use();
     lightShader->setMat4("lightPOVMat", lightPOVMat);
     
-    lightShader->setInt("shadowMap", 0);
+    lightShader->setInt("shadowMap", SHADOW_TEX_LOC);
+    lightShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     loadLights(); //send light attributes
     
     
-    debugShader->use();
-    debugShader->setMat4("lightPOVMat", lightPOVMat);
-    
-    
-    lightShader->printShaderStatus();
-    depthShader->printShaderStatus();
-    debugShader->printShaderStatus();
+    //shader debug
+    //lightShader->printShaderStatus();
+    //depthShader->printShaderStatus();
+    //debugShader->printShaderStatus();
 
     
     return 0;
@@ -202,27 +220,25 @@ void Control::specialKeyboardCB(int key, int x, int y) { control->specialKeyboar
 void Control::render() {
     glm::mat4 viewMat, projMat, vpMat;
     glm::vec3 viewPos;
-    unsigned int shadowFBO, shadowMap;
     
-    /**glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    /*glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     debugShader->use();
     renderObjects(debugShader, DEPTH);
-    checkError();/***/
+    checkError();*/
     
-    /**/
-    //first pass: light pov (move out of render?)
+    
+    //first pass: light pov
     depthShader->use();
     
-    //set up for shadow map
-    shadowFBO = light->getShadowBuffer();
-    glBindFramebuffer(GL_FRAMEBUFFER, shadowFBO);
-    glViewport(0, 0, MAP_WIDTH, MAP_HEIGHT);
+    //bind shadow buffer & clear
+    light->bindShadowBuffer();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     //render the objects
     renderObjects(depthShader, DEPTH);
     checkError();
+    
     
     
     //reset to defaults for colour buffer
@@ -233,12 +249,10 @@ void Control::render() {
     
     
     //second pass: camera pov
-    /**/lightShader->use();
+    lightShader->use();
     
-    //set up shadow map texture
-    glActiveTexture(GL_TEXTURE0);
-    shadowMap = light->getShadowTexture();
-    glBindTexture(GL_TEXTURE_2D, shadowMap);
+    //bind shadow map texture
+    light->bindShadowTexture();
     
     //get the view and projection matrices
     viewPos = cam->getPosition();
@@ -252,12 +266,19 @@ void Control::render() {
         
     //render the objects
     renderObjects(lightShader, LIGHT);
-    checkError();/**/
+    checkError();
     
     glutSwapBuffers();
 }
 
 
+/**
+ * Render all models using the specified shader
+ *
+ * @params
+ *   shader   the shader to render objects with
+ *   type     what type of render to complete (light rendering uses material)
+ */
 void Control::renderObjects(Shader *shader, int type) {
     for(int i = 0; i < models.size(); i++) {
         glm::mat4 modelMat;
@@ -273,7 +294,7 @@ void Control::renderObjects(Shader *shader, int type) {
 
 
 /**
- * Send light attributes to shader
+ * Send light attributes to light shader
  */
 void Control::loadLights() {
     struct DirectionalLight lightData;
@@ -286,7 +307,7 @@ void Control::loadLights() {
 
 
 /**
- * Send object material attributes to shader
+ * Send object material attributes to light shader
  */
 void Control::loadMaterial(Model *model) {
     struct material material;

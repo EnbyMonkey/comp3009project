@@ -3,6 +3,7 @@
 #define Light_h
 
 #include "defs.h"
+#include "Texture.h"
 
 struct DirectionalLight {
     glm::vec3 position;
@@ -19,6 +20,8 @@ public:
     ~Light();
     
     void setDirection(glm::vec3 dir);
+    void bindShadowBuffer();
+    void bindShadowTexture();
     
     glm::mat4 getLightPOV();
     struct DirectionalLight getLightInfo();
@@ -31,10 +34,7 @@ private:
     struct DirectionalLight lightData;
     bool on;
     
-    unsigned int shadowMapFBO; //frame buffer obj
-    unsigned int shadowMap; //texture handle
-    
-    void setShadowBuffer();
+    Texture *shadowMap;
 };
 
 #endif /* Light_h */

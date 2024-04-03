@@ -28,12 +28,13 @@
 // perspective here
 // speeds
 
+//window properties
 #define WINDOW_WIDTH 400
 #define WINDOW_HEIGHT 400
 #define WINDOW_POS_X 100
 #define WINDOW_POS_Y 100
 
-//shadow map texture size, check if cals are correct
+//shadow map texture resolution
 #define MAP_WIDTH 1024
 #define MAP_HEIGHT 1024
 
@@ -48,8 +49,14 @@
 #define PITCH 2
 #define YAW 3
 
+//render types
 #define DEPTH 0
 #define LIGHT 1
+
+//texture ids
+#define SHADOW_TEX_LOC 0
+#define MODEL_TEX_LOC 1
+
 
 //here for now for debug
 inline void checkError() {
@@ -68,7 +75,7 @@ inline void checkError() {
                 printf("GL_INVALID_OPERATION is generated if location does not correspond to a valid uniform variable location for the specified program object.\n\n");
                 break;
             default:
-                printf("openGL unknown error \n");
+                printf("openGL other error: %d\n", rc);
             }
 
         } else {

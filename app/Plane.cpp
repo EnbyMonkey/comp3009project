@@ -3,11 +3,11 @@
 
 Plane::Plane() {
     // set vertex info
-                            // position     color
-    Vertex vertices[] = { {{ 1, 0,  1, 1}, {1., 0.0, 0.0, 1}},
-                          {{ 1, 0, -1, 1}, {0.0, 0.0, 1.0, 1}},
-                          {{-1, 0, -1, 1}, {0.0, 1.0, 0.0, 1}},
-                          {{-1, 0,  1, 1}, {0.0, 0.0, 0.0, 1}}};
+                         // position       colour        texture uv
+    Vertex vertices[] = {{{ 1, 0,  1, 1}, {1, 1, 1, 1}, {1, 1}},
+                         {{ 1, 0, -1, 1}, {1, 1, 1, 1}, {1, 0}},
+                         {{-1, 0, -1, 1}, {1, 1, 1, 1}, {0, 0}},
+                         {{-1, 0,  1, 1}, {1, 1, 1, 1}, {0, 1}}};
 
 
     for (int i = 0; i < std::size(vertices); i++) {
@@ -31,13 +31,11 @@ Plane::Plane() {
 
 
     // set material
-    material.ambient = 0.5;
-    material.diffuse = 0.75;
-    material.specular = 0.8;
+    material.ambient = 1;
+    material.diffuse = 1;
+    material.specular = 0.2;
     material.radiation = 0.5;
-
-    //send the vertex & index info to buffers
-    initBuffers();
+    
 
     // set initial model transformation
     glm::mat4 scaleMat = glm::mat4(1);

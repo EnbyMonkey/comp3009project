@@ -7,13 +7,13 @@ uniform mat4 lightPOVMat;
 layout(location = 0) in vec4 vtxPos;
 layout(location = 1) in vec3 vtxColour;
 layout(location = 2) in vec3 vtxNormal;
-//in vec2 vtxTextureCoordinates;
+layout(location = 3) in vec2 vtxUV;
 
 out fragmentAttributes {
     vec3 position;
     vec3 colour;
     vec3 normal;
-    //vec2 texture;
+    vec2 uv;
     vec4 posFromLightPOV;
 } frag;
 
@@ -33,7 +33,7 @@ void main() {/**/
     frag.colour = vtxColour;
     
     // compute fragment texture coordinates
-    //frag.texture = vtxTextureCoordinates;
+    frag.uv = vtxUV;
 
     // compute fragment position from the light's POV
 	frag.posFromLightPOV = lightPOVMat * modelMat * vtxPos;/**/ // recompute from vtxPos just to be safe

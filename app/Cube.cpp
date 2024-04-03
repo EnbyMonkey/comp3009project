@@ -68,8 +68,6 @@ Cube::Cube() {
     material.specular = 0.5;
     material.radiation = 0.5;
     
-    //send the vertex & index info to buffers
-    initBuffers();
     
     // set initial model transformation
     glm::mat4 scaleMat = glm::mat4(1);

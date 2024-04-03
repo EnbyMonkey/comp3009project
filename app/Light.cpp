@@ -12,51 +12,12 @@ Light::Light(glm::vec3 position, float ambient, float specular) {
     lightData.specular = specular;
     on = true;
     
-    setShadowBuffer();
+    shadowMap = new Texture();
+    shadowMap->createDepthMap();
 }
 
 /** Deconstructor **/
 Light::~Light() {}
-
-
-
-void Light::setShadowBuffer() {
-    // generate the texture
-    glGenTextures(1, &shadowMap);
-    glBindTexture(GL_TEXTURE_2D, shadowMap);
-    
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, 1024, 1024, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
-    
-    
-    //define texture min & max properties
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    
-    //define texture wrap propery
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-    
-    float borderColour[] = {1, 1, 1, 1};
-    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColour); //white border
-    
-    
-    //create & set frame buffer to texture created
-    glGenFramebuffers(1, &shadowMapFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMap, 0);
-    
-    //check buffer for errors
-    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        printf("Frame buffer error: %d \n", glCheckFramebufferStatus(GL_FRAMEBUFFER));
-    }
-    
-    //not rendering colour
-    glReadBuffer(GL_NONE);
-    glDrawBuffer(GL_NONE);
-    
-    glBindFramebuffer(GL_FRAMEBUFFER, 0); //release
-}
-
 
 
 /**
@@ -67,6 +28,22 @@ void Light::setShadowBuffer() {
  */
 void Light::setDirection(glm::vec3 dir) {
     lightData.direction = dir;
+}
+
+
+/**
+ * Bind the shadow map buffer
+ */
+void Light::bindShadowBuffer() {
+    shadowMap->bindBuffer();
+}
+
+
+/**
+ * Bind the shadow map texture
+ */
+void Light::bindShadowTexture() {
+    shadowMap->bind(SHADOW_TEX_LOC);
 }
 
 
@@ -88,7 +65,7 @@ struct DirectionalLight Light::getLightInfo() {
  *
  * @return
  *    the handle to the shadow map buffer
- */
+ *
 unsigned int Light::getShadowBuffer() {
     return shadowMapFBO;
 }
@@ -98,11 +75,11 @@ unsigned int Light::getShadowBuffer() {
  *
  * @return
  *    the handle to the shadow map texture
- */
+ *
 unsigned int Light::getShadowTexture() {
     return shadowMap;
 }
-
+*/
 
 
 /**
