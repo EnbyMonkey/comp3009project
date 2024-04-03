@@ -51,6 +51,7 @@ public:
 	virtual void render();
     void initBuffers();
 	//void initBuffers(std::map<std::string, unsigned int> attribs);
+    void loadObj(std::string filePath);
 
 	glm::mat4 getModelMat();
     struct material getMaterial();
