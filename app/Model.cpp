@@ -107,12 +107,12 @@ void Model::loadObj(std::string filePath) {
     auto& shapes = reader.GetShapes();
     auto& materials = reader.GetMaterials();
     
-    int vtxNum = (int)attrib.vertices.size()/3;
-    for(int i = 0; i < vtxNum; i++) {
+    int vtxNum = (int)attrib.vertices.size();
+    for(int i = 0; i < vtxNum; i+=3) {
         tinyobj::real_t vx = attrib.vertices[i + 0];
         tinyobj::real_t vy = attrib.vertices[i + 1];
         tinyobj::real_t vz = attrib.vertices[i + 2];
-        /*
+        
         tinyobj::real_t nx = attrib.normals[i + 0];
         tinyobj::real_t ny = attrib.normals[i + 1];
         tinyobj::real_t nz = attrib.normals[i + 2];
@@ -122,11 +122,10 @@ void Model::loadObj(std::string filePath) {
         
         tinyobj::real_t red = attrib.colors[i + 0];
         tinyobj::real_t green = attrib.colors[i + 1];
-        tinyobj::real_t blue  = attrib.colors[i + 2]; */
+        tinyobj::real_t blue  = attrib.colors[i + 2];
         
-        Vertex vertex = { { vx, vy, vx, 1 }, {0, 0, 0, 1}, {0, 0, 0}, {0, 0} };
+        Vertex vertex = { { vx, vy, vz, 1 }, {red, green, blue, 1}, {nx, ny, nz}, {tx, ty} };
         vertices.push_back(vertex);
-        std::cout << vertices.size() << std::endl;
     }
 
     // Loop over shapes

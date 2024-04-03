@@ -1,7 +1,7 @@
 #include "PalmTree.h"
 
 PalmTree::PalmTree() {
-    loadObj("pyramid.obj");
+    loadObj("free_palm.obj");
 
 
     // set material
