@@ -8,8 +8,6 @@ public:
 	Cube();
 	~Cube();
 
-	Cube(std::map<std::string, unsigned int> attribs);
-
 	void render();
 };
 
