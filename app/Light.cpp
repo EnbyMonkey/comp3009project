@@ -60,27 +60,6 @@ struct DirectionalLight Light::getLightInfo() {
 }
 
 
-/**
- * Get the handle to the shadow map buffer
- *
- * @return
- *    the handle to the shadow map buffer
- *
-unsigned int Light::getShadowBuffer() {
-    return shadowMapFBO;
-}
-
-/*
- * Get the handle to the shadow texture
- *
- * @return
- *    the handle to the shadow map texture
- *
-unsigned int Light::getShadowTexture() {
-    return shadowMap;
-}
-*/
-
 
 /**
  * Get the light's point of view matrix

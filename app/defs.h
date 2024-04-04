@@ -34,6 +34,10 @@
 #define WINDOW_POS_X 100
 #define WINDOW_POS_Y 100
 
+//render modes
+#define CAMERA_POV 0
+#define LIGHT_POV 1
+
 //shadow map texture resolution
 #define MAP_WIDTH 1024
 #define MAP_HEIGHT 1024

@@ -3,6 +3,7 @@
 
 //Globals
 Control *Control::control = NULL;
+int renderMode = CAMERA_POV;
 
 
 /** Constructor **/
@@ -73,10 +74,10 @@ int Control::init() {
     debugShader = new Shader("debug.vs", "debug.fs");
     
     //create light
-    light = new Light(glm::vec3(0.5, 0.25, -1), 0.25, 40);
+    light = new Light(glm::vec3(0.2, 0.5, -1), 0.25, 40);
     
     //set the camera initial position
-    cam = new Camera(glm::vec3(0, 0, 100), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    cam = new Camera(glm::vec3(0, 200, 300), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 
     
     //create all models
@@ -108,6 +109,7 @@ int Control::init() {
     
     debugShader->use();
     debugShader->setMat4("lightPOVMat", lightPOVMat);
+    debugShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     lightShader->use();
     lightShader->setMat4("lightPOVMat", lightPOVMat);
@@ -121,7 +123,7 @@ int Control::init() {
     //shader debug
     //lightShader->printShaderStatus();
     //depthShader->printShaderStatus();
-    //debugShader->printShaderStatus();
+   // debugShader->printShaderStatus();
 
     
     return 0;
@@ -221,52 +223,58 @@ void Control::render() {
     glm::mat4 viewMat, projMat, vpMat;
     glm::vec3 viewPos;
     
-    /*glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
-    debugShader->use();
-    renderObjects(debugShader, DEPTH);
-    checkError();*/
-    
-    
-    //first pass: light pov
-    depthShader->use();
-    
-    //bind shadow buffer & clear
-    light->bindShadowBuffer();
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
-    //render the objects
-    renderObjects(depthShader, DEPTH);
-    checkError();
-    
-    
-    
-    //reset to defaults for colour buffer
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    
-    
-    
-    //second pass: camera pov
-    lightShader->use();
-    
-    //bind shadow map texture
-    light->bindShadowTexture();
-    
-    //get the view and projection matrices
-    viewPos = cam->getPosition();
-    projMat = cam->getProjectionMatrix(NULL);
-    viewMat = cam->getViewMatrix(NULL);
-    vpMat = projMat * viewMat;
-    
-    // comment out when displaying from light POV
-    lightShader->setVec3("viewPos", viewPos);
-    lightShader->setMat4("vpMat", vpMat);
+    //show light pov view
+    if(renderMode == LIGHT_POV) {
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+         
+         debugShader->use();
+         renderObjects(debugShader, DEPTH);
+         checkError();
+    }
+    //show normal camera view
+    else if (renderMode == CAMERA_POV){
+        //first pass: light pov
+        depthShader->use();
         
-    //render the objects
-    renderObjects(lightShader, LIGHT);
-    checkError();
+        //bind shadow buffer & clear
+        light->bindShadowBuffer();
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
+        
+        //render the objects
+        renderObjects(depthShader, DEPTH);
+        checkError();
+        
+        
+        
+        //reset to defaults for colour buffer
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glCullFace(GL_BACK);
+        
+        
+        
+        //second pass: camera pov
+        lightShader->use();
+        
+        //bind shadow map texture
+        light->bindShadowTexture();
+        
+        //get the view and projection matrices
+        viewPos = cam->getPosition();
+        projMat = cam->getProjectionMatrix(NULL);
+        viewMat = cam->getViewMatrix(NULL);
+        vpMat = projMat * viewMat;
+        
+        // comment out when displaying from light POV
+        lightShader->setVec3("viewPos", viewPos);
+        lightShader->setMat4("vpMat", vpMat);
+        
+        //render the objects
+        renderObjects(lightShader, LIGHT);
+        checkError();
+    }
     
     glutSwapBuffers();
 }
@@ -401,7 +409,13 @@ void Control::keyboard(unsigned char key, int x, int y) {
     case 'Z':
         cam->zoomOut();
         break;
-
+            
+    case 'l':
+        renderMode = LIGHT_POV;
+        break;
+    case 'k':
+        renderMode = CAMERA_POV;
+        break;
     default:
 
         break;

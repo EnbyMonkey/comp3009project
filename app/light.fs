@@ -27,7 +27,7 @@ in fragmentAttributes {
 
 uniform vec3 viewPos;
 
-uniform sampler2D shadowMap;
+uniform sampler2DShadow shadowMap;
 uniform sampler2D modelTexture;
 
 out vec4 colour;
@@ -60,34 +60,49 @@ void main() { // compute light stuff
     
     
     // calculate shadow
-    float shadow = 0;
+    float shadow = 1; //opposite - "visibility"
     vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w; // convert to clip space
     
-    if (lightPOVCoordinates.z <= 1) {
+    if (lightPOVCoordinates.z <= 1) { //only compute shadow if within frustrum/light POV
         lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
         float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
-        float acne = max(0.025 * (1 - dot(frag.normal, lightDir)), 0.0005); // fiddle until shadow acne is cured
+        float acne = max(0.0025 * (1 - dot(frag.normal, lightDir)), 0.0005);
         
-        // check if neighbouring pixels will be in shadow
-        // if so, increase shadow at this pixel to create more realistic shadowing
-        int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
-        vec2 pixelSize = 1 / textureSize(shadowMap, 0);
+        vec2 poissonDisk[4] = vec2[](
+             vec2( -0.94201624, -0.39906216 ),
+             vec2( 0.94558609, -0.76890725 ),
+             vec2( -0.094184101, -0.92938870 ),
+             vec2( 0.34495938, 0.29387760 )
+         );
         
-        // we're essentially applying a 5x5 avergaing filter at the current pixel
-        for (int y = -sampleRadius; y <= sampleRadius; ++y) {
-            for (int x = -sampleRadius; x <= sampleRadius; ++x) {
-                // the shadowMap stores depth information for all pixel fragments
-                // check the depth value for the neighbouring pixels
-                float neighbourDepth = texture(shadowMap, lightPOVCoordinates.xy + vec2(x, y) * pixelSize).r;
-                if (currDepth > neighbourDepth + acne) {
-                    // increase shadow
-                    shadow += 1;
-                }
-            }
+        
+        for (int i=0;i<4;i++){
+            shadow -= 0.2*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z-acne )));
         }
-        shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average
+        /*
+         // check if neighbouring pixels will be in shadow
+         // if so, increase shadow at this pixel to create more realistic shadowing
+         int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
+         vec2 pixelSize = 1 / textureSize(shadowMap, 0);
+         
+         
+         // we're essentially applying a 5x5 avergaing filter at the current pixel
+         for (int x = -sampleRadius; x <= sampleRadius; ++x) {
+         for (int y = -sampleRadius; y <= sampleRadius; ++y) {
+         // the shadowMap stores depth information for all pixel fragments
+         // check the depth value for the neighbouring pixels
+         float neighbourDepth = texture(shadowMap, lightPOVCoordinates.xy + vec2(x, y) * pixelSize).r;
+         if (currDepth > neighbourDepth + acne) {
+         // increase shadow
+         shadow += 1;
+         }
+         }
+         }
+         shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average*/
     }
     
+    
     // final colour value
-    colour = vec4(ambient + diffuse * (1 - shadow) + specular * (1 - shadow), 1);
+    colour = vec4(ambient + shadow * diffuse + shadow * specular, 1);
+    //colour = vec4(vec3(1-shadow), 1);
 }
