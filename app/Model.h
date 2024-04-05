@@ -7,8 +7,6 @@
 #include "defs.h"
 #include "Texture.h"
 
-#include <vector>
-
 
 struct material {
     float ambient;

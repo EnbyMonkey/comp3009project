@@ -36,18 +36,18 @@ void Light::setDirection(glm::vec3 dir) {
  * @params
  *    fc  the vertices of the camera frustum 
  */
-void Light::setOrthoProj(glm::vec3 fc[8]) {
+void Light::setOrthoProj(std::vector<glm::vec3> fc) {
     // transform the frustum to light space
     for (int i = 0; i < 8; ++i) {
-        fc[i] = viewMat * fc[i];
+        fc[i] = glm::vec3(viewMat * glm::vec4(fc[i], 1));
     }
 
     glm::vec3 vtx = fc[0];
     float min_x, min_y, max_x, max_y, min_z, max_z;
 
-    min_x, max_x = vtx.x;
-    min_y, max_y = vtx.y;
-    min_z, max_z = vtx.z;
+    min_x = max_x = vtx.x;
+    min_y = max_y = vtx.y;
+    min_z = max_z = vtx.z;
 
     for (int i = 1; i < 8; ++i) {
         vtx = fc[i];
@@ -56,7 +56,7 @@ void Light::setOrthoProj(glm::vec3 fc[8]) {
         else if (vtx.x > max_x) { max_x = vtx.x; }
         if (vtx.y < min_y) { min_y = vtx.y; }
         else if (vtx.y > max_y) { max_y = vtx.y; }
-        if (vtx.Z < min_z) { min_z = vtx.z; }
+        if (vtx.z < min_z) { min_z = vtx.z; }
         else if (vtx.z > max_z) { max_z = vtx.z; }
     }
 

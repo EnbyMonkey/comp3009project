@@ -91,6 +91,9 @@ glm::vec3 Camera::getPosition(void) { return position; }
 */
 std::vector<glm::vec3> Camera::getFrustumVertices() {
     // implement: calculate vertices
+    std::vector<glm::vec3> vtx;
+    
+    return vtx;
 }
 
 
