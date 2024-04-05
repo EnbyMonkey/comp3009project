@@ -73,7 +73,7 @@ int Control::init() {
     debugShader = new Shader("debug.vs", "debug.fs");
     
     //create light
-    light = new Light(glm::vec3(0.2, 0.5, -1), 0.25, 40);
+    light = new Light(glm::vec3(0.2, 1, -1), 0.25, 40);
     
     //set the camera initial position
     cam = new Camera(glm::vec3(0, 200, 300), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
@@ -347,6 +347,7 @@ void Control::resizeWindow(int width, int height) {
     windowWidth = width;
     windowHeight = height;
     cam->setAspectRatio((float)width/height);
+    updateLightProjMat();
 }
 
 
@@ -455,17 +456,17 @@ void Control::keyboard(unsigned char key, int x, int y) {
 void Control::specialKeyboard(int key, int x, int y) {
     switch (key) {
         case GLUT_KEY_LEFT:
-            cam->rotate(glm::vec3(0, -1, 0));
+            cam->rotate(YAW, 1.); // rotation around look-at axis
             break;
         case GLUT_KEY_RIGHT:
-            cam->rotate(glm::vec3(0, 1, 0));
+            cam->rotate(YAW, -1);
             break;
-        case GLUT_KEY_UP:
-            cam->rotate(glm::vec3(-1, 0, 0));
-            break;
-        case GLUT_KEY_DOWN:
-            cam->rotate(glm::vec3(1, 0, 0));
-            break;
+//        case GLUT_KEY_UP:
+//            cam->rotate(ROLL, 1);
+//            break;
+//        case GLUT_KEY_DOWN:
+//            cam->rotate(ROLL, -1);
+//            break;
     }
     updateLightProjMat();
     glutPostRedisplay();
