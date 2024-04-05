@@ -72,8 +72,11 @@ int Control::init() {
     depthShader = new Shader("depth.vs", "depth.fs");
     debugShader = new Shader("debug.vs", "debug.fs");
     
-    //create light
-    light = new Light(glm::vec3(0.2, 0.5, -1), 0.25, 40);
+    //create lights
+    Light *light1 = new Light(glm::vec3(0.2, 0.5, -1), 0.25, 40);
+    Light *light2 = new Light(glm::vec3(0.2, 0.5, 1), 0.25, 40);
+    lights.push_back(light1);
+    lights.push_back(light2);
     
     //set the camera initial position
     cam = new Camera(glm::vec3(0, 200, 300), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
@@ -102,21 +105,23 @@ int Control::init() {
 
     
     //set shader uniforms that do not change
-    glm::mat4 lightPOVMat = light->getLightPOV();
-    depthShader->use();
-    depthShader->setMat4("lightPOVMat", lightPOVMat);
+    //set light POV mats
+    for(int i = 0; i < lights.size(); i++) {
+        glm::mat4 lightPOVMat = lights[i]->getLightPOV();
+        
+        lightShader->use();
+        lightShader->setMat4("lightPOVMat" + std::to_string(i + 1), lightPOVMat);
+        lightShader->setInt("shadowMap" + std::to_string(i + 1), SHADOW_TEX_LOC + i);
+    }
     
-    debugShader->use();
-    debugShader->setMat4("lightPOVMat", lightPOVMat);
-    debugShader->setInt("showDepth", showDepth);
-    debugShader->setInt("modelTexture", MODEL_TEX_LOC);
-    
-    lightShader->use();
-    lightShader->setMat4("lightPOVMat", lightPOVMat);
     lightShader->setInt("showShadow", showShadow);
     lightShader->setInt("showLight", showLight);
-    lightShader->setInt("shadowMap", SHADOW_TEX_LOC);
     lightShader->setInt("modelTexture", MODEL_TEX_LOC);
+    
+    debugShader->use();
+    debugShader->setMat4("lightPOVMat", lights[0]->getLightPOV());
+    debugShader->setInt("showDepth", showDepth);
+    debugShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     loadLights(); //send light attributes
     
@@ -124,8 +129,7 @@ int Control::init() {
     //shader debug
     //lightShader->printShaderStatus();
     //depthShader->printShaderStatus();
-   // debugShader->printShaderStatus();
-
+    // debugShader->printShaderStatus();
     
     return 0;
 }
@@ -234,17 +238,23 @@ void Control::render() {
     }
     //show normal camera view
     else if (renderMode == CAMERA_POV){
-        //first pass: light pov
+        //first pass: light povs
         depthShader->use();
-        
-        //bind shadow buffer & clear
-        light->bindShadowBuffer();
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
         
-        //render the objects
-        renderObjects(depthShader, DEPTH);
-        checkError();
+        //create shadow map for each light
+        for(int i = 0; i < lights.size(); i++) {
+            //bind shadow buffer & clear
+            lights[i]->bindShadowBuffer();
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            
+            depthShader->setMat4("lightPOVMat", lights[i]->getLightPOV());
+            
+            //render the objects
+            renderObjects(depthShader, DEPTH);
+            checkError();
+        }
+        
         
         
         
@@ -260,7 +270,9 @@ void Control::render() {
         lightShader->use();
         
         //bind shadow map texture
-        light->bindShadowTexture();
+        for(int i = 0; i < lights.size(); i++) {
+            lights[i]->bindShadowTexture(SHADOW_TEX_LOC + i);
+        }
         
         //get the view and projection matrices
         viewPos = cam->getPosition();
@@ -306,12 +318,18 @@ void Control::renderObjects(Shader *shader, int type) {
  * Send light attributes to light shader
  */
 void Control::loadLights() {
-    struct DirectionalLight lightData;
-    lightData = light->getLightInfo();
+    lightShader->use();
     
-    lightShader->setVec3("light.direction", lightData.direction);
-    lightShader->setFloat("light.ambient", lightData.ambient);
-    lightShader->setFloat("light.specular", lightData.specular);
+    for(int i = 0; i < lights.size(); i++) {
+        struct DirectionalLight lightData;
+        lightData = lights[i]->getLightInfo();
+        
+        std::string lightNum = "light" + std::to_string(i + 1);
+        
+        lightShader->setVec3((lightNum + ".direction"), lightData.direction);
+        lightShader->setFloat((lightNum + ".ambient"), lightData.ambient);
+        lightShader->setFloat((lightNum + ".specular"), lightData.specular);
+    }
 }
 
 

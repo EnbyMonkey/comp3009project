@@ -60,8 +60,8 @@
 #define LIGHT 1
 
 //texture ids
-#define SHADOW_TEX_LOC 0
-#define MODEL_TEX_LOC 1
+#define MODEL_TEX_LOC 0
+#define SHADOW_TEX_LOC 1
 
 
 //here for now for debug

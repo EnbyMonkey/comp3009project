@@ -42,7 +42,7 @@ private:
     bool showDepth = false;
     
     Camera* cam;
-    Light* light;
+    std::vector<Light*> lights;
     Shader* lightShader;
     Shader* depthShader;
     Shader* debugShader;
