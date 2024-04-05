@@ -76,7 +76,6 @@ float calcShadow(vec3 lightDir) {
         
         for (int i=0;i<4;i++){
             int index = int(16.0*random(gl_FragCoord.xyy, i))%16;
-            //shadow -= 0.2*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[index]/700.0,  lightPOVCoordinates.z-acne )));
             shadow -= 0.2*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z-acne )));
         }
     }
