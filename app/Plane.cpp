@@ -41,7 +41,7 @@ Plane::Plane() {
     glm::mat4 scaleMat = glm::mat4(1);
     scaleMat = glm::scale(scaleMat, glm::vec3(1024, 1, 1024));
     glm::mat4 translationMat = glm::mat4(1);
-    translationMat = glm::translate(translationMat, glm::vec3(0, -25, 0));
+    translationMat = glm::translate(translationMat, glm::vec3(0, -50, 0));
     modelMat = translationMat * scaleMat * modelMat;
 }
 

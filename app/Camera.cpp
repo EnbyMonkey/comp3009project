@@ -41,7 +41,6 @@ Camera::~Camera() {}
  * Update the view matrix
  */
 void Camera::updateViewMat() {
-    //viewMat = glm::lookAt(position, position + lookAtVector, upVector);
     viewMat = glm::lookAt(position, glm::vec3(0, 0, 0), upVector);
 }
 
@@ -90,19 +89,57 @@ glm::vec3 Camera::getPosition(void) { return position; }
 *   Frustum vertices as vector array
 */
 std::vector<glm::vec3> Camera::getFrustumVertices() {
-    // implement: calculate vertices
-    
+    // first, calculate vertices in camera space   
     // the near and far x,y,z values
-    glm::vec3 nx, ny, nz, fx, fy, fz;
-    nz = 
+    float nx, ny, nz, fx, fy, fz;
+    nz = NEAR_PLANE;
+    fz = FAR_PLANE;
+
+    float fovy = glm::tan(glm::radians(fieldOfView / 2));
+    ny = nz / fovy;
+    fy = fz / fovy;
+
+    float fovx = glm::tan(aspectRatio * glm::radians(fieldOfView / 2));
+    nx = nz / fovx;
+    fx = fz / fovx;
+
+    std::cout << nx << std::endl << ny << std::endl << nz << std::endl;
+    std::cout << fx << std::endl << fy << std::endl << fz << std::endl;
 
     // the 8 frustum vertices
     glm::vec3 ntl, ntr, nbl, nbr, ftl, ftr, fbl, fbr;
 
+    ntl = glm::vec3(-nx, ny, -nz);
+    ntr = glm::vec3(nx, ny, -nz);
+    nbl = glm::vec3(-nx, -ny, -nz);
+    nbr = glm::vec3(nx, -ny, -nz);
+    ftl = glm::vec3(-fx, fy, -fz);
+    ftr = glm::vec3(fx, fy, -fz);
+    fbl = glm::vec3(-fx, -fy, -fz);
+    fbr = glm::vec3(fx, -fy, -fz);
 
-    std::vector<glm::vec3> vtx;
+    // add vertices to array
+    std::vector<glm::vec3> camera_space_vtx;
+    camera_space_vtx.push_back(ntl);
+    camera_space_vtx.push_back(ntr);
+    camera_space_vtx.push_back(nbl);
+    camera_space_vtx.push_back(nbr);
+    camera_space_vtx.push_back(ftl);
+    camera_space_vtx.push_back(ftr);
+    camera_space_vtx.push_back(fbl);
+    camera_space_vtx.push_back(fbr);
+
+    // compute the inverse camera view transformation
+    glm::mat4 inv = glm::inverse(viewMat);
+    std::vector<glm::vec3> world_space_vtx;
+
+    // apply the inverse to transform vertices to world space
+    for (int i = 0; i < camera_space_vtx.size(); ++i) {
+        world_space_vtx.push_back(glm::vec3(inv * glm::vec4(camera_space_vtx[i],1)));
+    }
+
     
-    return vtx;
+    return world_space_vtx;
 }
 
 
@@ -186,26 +223,17 @@ void Camera::setAspectRatio(float ratio) {
  */
 void Camera::rotate(int axis, float degrees) {
     glm::vec3 rotationVec;
-    degrees *= rotateSpeed;
+    degrees *= rotateSpeed; // rotateSpeed is already in degrees
     
     if(axis == ROLL) rotationVec = -lookAtVector;
     if(axis == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
     if(axis == YAW) rotationVec = upVector;
     
     //lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
-    upVector = glm::rotate(upVector, glm::radians(degrees), rotationVec);
+    upVector = glm::rotate(upVector, degrees, rotationVec);
+    position = glm::rotate(position, degrees, rotationVec);
+
     
-    updateViewMat();
-}
-
-
-void Camera::rotate(glm::vec3 axisOfRotation) {
-    // compute the new up vector
-    // axis of rotation for the up vector is the camera x-axis
-    upVector = glm::rotate(upVector, rotateSpeed, axisOfRotation); // not correct
-
-    // compute new position
-    position = glm::rotate(position, rotateSpeed, axisOfRotation);
     updateViewMat();
 }
 
