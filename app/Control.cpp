@@ -73,8 +73,8 @@ int Control::init() {
     debugShader = new Shader("debug.vs", "debug.fs");
     
     //create lights
-    Light *light1 = new Light(glm::vec3(0.2, 0.5, -1), 0.25, 40);
-    Light *light2 = new Light(glm::vec3(0.2, 0.5, 1), 0.25, 40);
+    Light *light1 = new Light(glm::vec3(0.2, 1, -1), 0.25, 40);
+    Light *light2 = new Light(glm::vec3(0.7, 1, -1), 0.25, 40);
     lights.push_back(light1);
     lights.push_back(light2);
     

@@ -26,6 +26,7 @@ in fragmentAttributes {
 uniform vec3 viewPos;
 uniform DirectionalLight light1;
 uniform DirectionalLight light2;
+uniform vec3 lightIntensity = vec3(0.5, 0.5, 0.5);
 
 uniform sampler2DShadow shadowMap1;
 uniform sampler2DShadow shadowMap2;
@@ -95,7 +96,7 @@ vec3 calcLight(DirectionalLight light, sampler2DShadow shadowMap, vec3 fragColou
     if(showShadow) shadow = calcShadow(shadowMap, lightDir, posFromLightPOV);
     
     // final colour value
-    return ambient + shadow * diffuse + shadow * specular;
+    return (ambient + shadow * diffuse + shadow * specular) * lightIntensity;
 }
 
 void main() {
