@@ -45,13 +45,13 @@ float random(vec3 seed, int i){
 float calcShadow(vec3 lightDir) {
     float shadow = 1;
     
-    vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w; // convert to clip space
+    vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz ; // convert to clip space
     
     if (lightPOVCoordinates.z <= 1) { //only compute shadow if within frustrum/light POV
         lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
         float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
         //float acne = max(0.0025 * (1 - dot(frag.normal, lightDir)), 0.0005);
-        float acne = 0.0005*tan(acos(clamp(dot(frag.normal, lightDir), 0, 1)));
+        float acne = 0.005*tan(acos(clamp(dot(frag.normal, lightDir), 0, 1)));
 	    acne = clamp(acne, 0,0.01);
         
         vec2 poissonDisk[16] = vec2[]( 
@@ -74,9 +74,9 @@ float calcShadow(vec3 lightDir) {
         );
         
         
-        for (int i=0;i<4;i++){
+        for (int i=0;i<16;i++){
             int index = int(16.0*random(gl_FragCoord.xyy, i))%16;
-            shadow -= 0.2*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z-acne )));
+            shadow -= (0.8/16)*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z-acne )));
         }
     }
     

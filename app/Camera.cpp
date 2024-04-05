@@ -103,9 +103,6 @@ std::vector<glm::vec3> Camera::getFrustumVertices() {
     nx = nz * fovx;
     fx = fz * fovx;
 
-    std::cout << nx << std::endl << ny << std::endl << nz << std::endl;
-    std::cout << fx << std::endl << fy << std::endl << fz << std::endl;
-
     // the 8 frustum vertices
     glm::vec3 ntl, ntr, nbl, nbr, ftl, ftr, fbl, fbr;
 
