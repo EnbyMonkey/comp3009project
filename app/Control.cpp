@@ -78,8 +78,10 @@ int Control::init() {
     
     //set the camera initial position
     cam = new Camera(glm::vec3(0, 200, 300), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-
     
+    // set the lights orthogonal projection
+    updateLightProjMat();
+
     //create all models
     models.push_back(new PalmTree());
     models.push_back(new Plane());
@@ -327,6 +329,11 @@ void Control::loadMaterial(Model *model) {
     lightShader->setFloat("material.radiation", material.radiation);
 }
 
+void Control::updateLightProjMat() {
+    // get frustum vertices from camera
+    std::vector<glm::vec3> fc = cam->getFrustumVertices();
+    light->setOrthoProj(fc);
+}
 
 /**
  * React to window reshape events
@@ -420,7 +427,7 @@ void Control::keyboard(unsigned char key, int x, int y) {
 
         break;
     }
-
+    updateLightProjMat();
     glutPostRedisplay();
 }
 
@@ -449,6 +456,6 @@ void Control::specialKeyboard(int key, int x, int y) {
             cam->rotate(glm::vec3(1, 0, 0));
             break;
     }
-    
+    updateLightProjMat();
     glutPostRedisplay();
 }

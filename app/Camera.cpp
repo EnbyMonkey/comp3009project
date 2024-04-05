@@ -83,6 +83,15 @@ glm::mat4 Camera::getProjectionMatrix(glm::mat4 *projMatrix) {
 */
 glm::vec3 Camera::getPosition(void) { return position; }
 
+/**
+* Get the 8 vertices of the frustum in world space
+*
+* @return
+*   Frustum vertices as vector array
+*/
+std::vector<glm::vec3> Camera::getFrustumVertices() {
+    // implement: calculate vertices
+}
 
 
 /************************ SETTERS ************************/

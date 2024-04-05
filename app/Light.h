@@ -20,6 +20,7 @@ public:
     ~Light();
     
     void setDirection(glm::vec3 dir);
+    void setOrthoProj(glm::vec3 frustumCoordinates[8]);
     void bindShadowBuffer();
     void bindShadowTexture();
     

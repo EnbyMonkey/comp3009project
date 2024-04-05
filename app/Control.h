@@ -57,6 +57,7 @@ private:
     void renderObjects(Shader *shader, int type);
     void loadLights();
     void loadMaterial(Model *model);
+    void updateLightProjMat();
 };
 
 

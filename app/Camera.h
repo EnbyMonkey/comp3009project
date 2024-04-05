@@ -13,6 +13,7 @@ public:
     glm::vec3 getPosition();
     glm::mat4 getViewMatrix(glm::mat4 *viewMatrix);
     glm::mat4 getProjectionMatrix(glm::mat4 *projMatrix);
+    std::vector<glm::vec3> getFrustumVertices();
     
     
     void setCamera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector);

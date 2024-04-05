@@ -30,6 +30,39 @@ void Light::setDirection(glm::vec3 dir) {
     lightData.direction = dir;
 }
 
+/**
+ * Set the light's orthographic projection according to the view frustum
+ *
+ * @params
+ *    fc  the vertices of the camera frustum 
+ */
+void Light::setOrthoProj(glm::vec3 fc[8]) {
+    // transform the frustum to light space
+    for (int i = 0; i < 8; ++i) {
+        fc[i] = viewMat * fc[i];
+    }
+
+    glm::vec3 vtx = fc[0];
+    float min_x, min_y, max_x, max_y, min_z, max_z;
+
+    min_x, max_x = vtx.x;
+    min_y, max_y = vtx.y;
+    min_z, max_z = vtx.z;
+
+    for (int i = 1; i < 8; ++i) {
+        vtx = fc[i];
+        // look for minimum and maximum x, y values
+        if (vtx.x < min_x) { min_x = vtx.x; }
+        else if (vtx.x > max_x) { max_x = vtx.x; }
+        if (vtx.y < min_y) { min_y = vtx.y; }
+        else if (vtx.y > max_y) { max_y = vtx.y; }
+        if (vtx.Z < min_z) { min_z = vtx.z; }
+        else if (vtx.z > max_z) { max_z = vtx.z; }
+    }
+
+    // set the orthogonal projection matrix
+    projMat = projMat = glm::ortho(min_x, max_x, min_y, max_y, min_z, max_z);
+}
 
 /**
  * Bind the shadow map buffer
