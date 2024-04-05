@@ -1,7 +1,11 @@
 #include "PalmTree.h"
 
 PalmTree::PalmTree() {
-    loadObj("free_palm.obj");
+    ColourList colours;
+    colours.push_back(glm::vec4(0.459, 0.314, 0.18, 1)); //bark colour
+    colours.push_back(glm::vec4(0.267, 0.62, 0.298, 1)); //leaf colour
+    
+    loadObj("free_palm.obj", colours);
 
 
     // set material
