@@ -9,8 +9,8 @@ Camera::Camera():
     moveSpeed(1),  //these will be in def later
     rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
-    nearPlane(0.1),
-    farPlane(1000),
+    nearPlane(NEAR_PLANE),
+    farPlane(FAR_PLANE),
     fieldOfView(60),
     aspectRatio(1.0) //change to window size (define?)
 {
@@ -22,8 +22,8 @@ Camera::Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector):
     moveSpeed(1),  //these will be in def later
     rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
-    nearPlane(0.1),
-    farPlane(1000),
+    nearPlane(NEAR_PLANE),
+    farPlane(FAR_PLANE),
     fieldOfView(60),
     aspectRatio(1.0) //change to window size (define?)
 {
@@ -151,6 +151,18 @@ void Camera::setPosition(float x, float y, float z) {
 void Camera::setPosition(glm::vec3 dv) {
     position = dv;
     updateViewMat();
+}
+
+
+/**
+* Set the camera aspect ratio (for window resize)
+*
+* @params
+*   ratio  new aspect ratio
+*/
+void Camera::setAspectRatio(float ratio) {
+    aspectRatio = ratio;
+    projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
 

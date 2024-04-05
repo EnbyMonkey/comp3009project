@@ -26,7 +26,6 @@
 
 
 
-// perspective here
 // speeds
 
 //window properties
@@ -35,13 +34,16 @@
 #define WINDOW_POS_X 100
 #define WINDOW_POS_Y 100
 
+#define NEAR_PLANE 1.0
+#define FAR_PLANE 1000.0
+
 //render modes
 #define CAMERA_POV 0
 #define LIGHT_POV 1
 
 //shadow map texture resolution
-#define MAP_WIDTH 1024
-#define MAP_HEIGHT 1024
+#define MAP_WIDTH 2048
+#define MAP_HEIGHT 2048
 
 #define UP 0
 #define DOWN 1

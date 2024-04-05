@@ -84,10 +84,9 @@ void Model::render() {
 /**
 * Load a .obj file using tinyobj_loader
 */
-void Model::loadObj(std::string filePath) {
+void Model::loadObj(std::string filePath, ColourList colours) {
     std::string inputfile = filePath;
     tinyobj::ObjReaderConfig reader_config;
-    reader_config.mtl_search_path = "./"; // Path to material files
 
     tinyobj::ObjReader reader;
 
@@ -105,7 +104,6 @@ void Model::loadObj(std::string filePath) {
 
     auto& attrib = reader.GetAttrib();
     auto& shapes = reader.GetShapes();
-    auto& materials = reader.GetMaterials();
     
     int vtxNum = (int)attrib.vertices.size();
     for(int i = 0; i < vtxNum; i+=3) {
@@ -140,11 +138,11 @@ void Model::loadObj(std::string filePath) {
                 // access to vertex
                 tinyobj::index_t idx = shapes[s].mesh.indices[index_offset + v];
                 indices.push_back(idx.vertex_index);
+                
+                //set colour according to shape
+                vertices[idx.vertex_index].colour = colours[s];
             }
             index_offset += fv;
-
-            // per-face material
-            shapes[s].mesh.material_ids[f];
         }
     }
 }
