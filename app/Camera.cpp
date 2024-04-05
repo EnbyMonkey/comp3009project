@@ -91,6 +91,15 @@ glm::vec3 Camera::getPosition(void) { return position; }
 */
 std::vector<glm::vec3> Camera::getFrustumVertices() {
     // implement: calculate vertices
+    
+    // the near and far x,y,z values
+    glm::vec3 nx, ny, nz, fx, fy, fz;
+    nz = 
+
+    // the 8 frustum vertices
+    glm::vec3 ntl, ntr, nbl, nbr, ftl, ftr, fbl, fbr;
+
+
     std::vector<glm::vec3> vtx;
     
     return vtx;
