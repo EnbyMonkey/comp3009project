@@ -2,9 +2,7 @@
 
 /** Constructor **/
 Light::Light(glm::vec3 position, float ambient, float specular) {
-    //test values for these to see what works best
-    viewMat = glm::lookAt((float)100 * position, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-    //projMat = glm::ortho(-(float)WINDOW_WIDTH/2, (float)WINDOW_WIDTH/2, -(float)WINDOW_HEIGHT/2, (float)WINDOW_HEIGHT/2, 0.1f, 1000.0f);
+    viewMat = glm::lookAt((float)50 * position, glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
     
     lightData.position = position;
     lightData.direction = -position;
@@ -37,10 +35,6 @@ void Light::setDirection(glm::vec3 dir) {
  *    fc  the vertices of the camera frustum 
  */
 void Light::setOrthoProj(std::vector<glm::vec3> fc) {
-    // transform the frustum to light space
-    for (int i = 0; i < 8; ++i) {
-        fc[i] = glm::vec3(viewMat * glm::vec4(fc[i], 1));
-    }
 
     glm::vec3 vtx = fc[0];
     float min_x, min_y, max_x, max_y, min_z, max_z;
@@ -61,7 +55,7 @@ void Light::setOrthoProj(std::vector<glm::vec3> fc) {
     }
 
     // set the orthogonal projection matrix
-    projMat = projMat = glm::ortho(min_x, max_x, min_y, max_y, min_z, max_z);
+    projMat = glm::ortho(min_x, max_x, min_y, max_y, min_z, max_z);
 }
 
 /**

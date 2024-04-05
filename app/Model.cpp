@@ -140,7 +140,7 @@ void Model::loadObj(std::string filePath, ColourList colours) {
                 indices.push_back(idx.vertex_index);
                 
                 //set colour according to shape
-                vertices[idx.vertex_index].colour = colours[s];
+                //vertices[idx.vertex_index].colour = colours[s];
             }
             index_offset += fv;
         }

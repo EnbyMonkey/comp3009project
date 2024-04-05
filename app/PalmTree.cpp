@@ -5,7 +5,7 @@ PalmTree::PalmTree() {
     colours.push_back(glm::vec4(0.559, 0.414, 0.28, 1)); //bark colour
     colours.push_back(glm::vec4(0.367, 0.72, 0.398, 1)); //leaf colour
     
-    loadObj("free_palm.obj", colours);
+    loadObj("Oak_Tree.obj", colours);
 
 
     // set material

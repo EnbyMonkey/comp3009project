@@ -242,7 +242,7 @@ void Control::render() {
         //bind shadow buffer & clear
         light->bindShadowBuffer();
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
+        //glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
         
         //render the objects
         renderObjects(depthShader, DEPTH);

@@ -96,12 +96,12 @@ std::vector<glm::vec3> Camera::getFrustumVertices() {
     fz = FAR_PLANE;
 
     float fovy = glm::tan(glm::radians(fieldOfView / 2));
-    ny = nz / fovy;
-    fy = fz / fovy;
+    ny = nz * fovy;
+    fy = fz * fovy;
 
     float fovx = glm::tan(aspectRatio * glm::radians(fieldOfView / 2));
-    nx = nz / fovx;
-    fx = fz / fovx;
+    nx = nz * fovx;
+    fx = fz * fovx;
 
     std::cout << nx << std::endl << ny << std::endl << nz << std::endl;
     std::cout << fx << std::endl << fy << std::endl << fz << std::endl;
