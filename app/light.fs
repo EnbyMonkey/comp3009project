@@ -30,11 +30,54 @@ uniform vec3 viewPos;
 uniform sampler2DShadow shadowMap;
 uniform sampler2D modelTexture;
 
+uniform bool showShadow;
+uniform bool showLight;
+
 out vec4 colour;
 
 
-void main() { // compute light stuff
+float calcShadow(vec3 lightDir) {
+    float shadow = 1;
+    
+    vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w; // convert to clip space
+    
+    if (lightPOVCoordinates.z <= 1) { //only compute shadow if within frustrum/light POV
+        lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
+        float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
+        float acne = max(0.0025 * (1 - dot(frag.normal, lightDir)), 0.0005);
+        
+        vec2 poissonDisk[4] = vec2[](
+             vec2( -0.94201624, -0.39906216 ),
+             vec2( 0.94558609, -0.76890725 ),
+             vec2( -0.094184101, -0.92938870 ),
+             vec2( 0.34495938, 0.29387760 )
+         );
+        
+        
+        for (int i=0;i<4;i++){
+            shadow -= 0.2*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z-acne )));
+        }
+    }
+    
+    return shadow;
+}
+
+
+void main() {
     vec3 fragColour = texture(modelTexture, frag.uv).rgb * frag.colour;
+    
+    //don't show light or shadow
+    if(!showLight && !showShadow) {
+        colour = vec4(fragColour, 1);
+        return;
+    }
+    //only show shadow
+    if(!showLight) {
+        float shadow = calcShadow( normalize(light.direction));
+        colour = vec4(shadow * fragColour, 1);
+        return;
+    }
+    //show light and maybe shadow:
     
     // ambient
     vec3 ambient = light.ambient * material.ambient * fragColour;
@@ -61,48 +104,10 @@ void main() { // compute light stuff
     
     // calculate shadow
     float shadow = 1; //opposite - "visibility"
-    vec3 lightPOVCoordinates = frag.posFromLightPOV.xyz / frag.posFromLightPOV.w; // convert to clip space
     
-    if (lightPOVCoordinates.z <= 1) { //only compute shadow if within frustrum/light POV
-        lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
-        float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
-        float acne = max(0.0025 * (1 - dot(frag.normal, lightDir)), 0.0005);
-        
-        vec2 poissonDisk[4] = vec2[](
-             vec2( -0.94201624, -0.39906216 ),
-             vec2( 0.94558609, -0.76890725 ),
-             vec2( -0.094184101, -0.92938870 ),
-             vec2( 0.34495938, 0.29387760 )
-         );
-        
-        
-        for (int i=0;i<4;i++){
-            shadow -= 0.2*(1.0-texture( shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z-acne )));
-        }
-        /*
-         // check if neighbouring pixels will be in shadow
-         // if so, increase shadow at this pixel to create more realistic shadowing
-         int sampleRadius = 2; // check pixels in a 5x5 grid centered at current pixel
-         vec2 pixelSize = 1 / textureSize(shadowMap, 0);
-         
-         
-         // we're essentially applying a 5x5 avergaing filter at the current pixel
-         for (int x = -sampleRadius; x <= sampleRadius; ++x) {
-         for (int y = -sampleRadius; y <= sampleRadius; ++y) {
-         // the shadowMap stores depth information for all pixel fragments
-         // check the depth value for the neighbouring pixels
-         float neighbourDepth = texture(shadowMap, lightPOVCoordinates.xy + vec2(x, y) * pixelSize).r;
-         if (currDepth > neighbourDepth + acne) {
-         // increase shadow
-         shadow += 1;
-         }
-         }
-         }
-         shadow /= pow((sampleRadius * 2 + 1), 2); // we sampled 25 points, so divide by 25 to get average*/
-    }
-    
+    if(showShadow) shadow = calcShadow(lightDir);
     
     // final colour value
     colour = vec4(ambient + shadow * diffuse + shadow * specular, 1);
-    //colour = vec4(vec3(1-shadow), 1);
 }
+

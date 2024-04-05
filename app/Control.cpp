@@ -3,7 +3,6 @@
 
 //Globals
 Control *Control::control = NULL;
-int renderMode = CAMERA_POV;
 
 
 /** Constructor **/
@@ -32,7 +31,7 @@ int Control::initOpenGL(int argc, char **argv) {
     //initialize OpenGLwindow
     glutInitDisplayMode(UPGRADE_GL | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); 
     glutInitWindowPosition(WINDOW_POS_X, WINDOW_POS_Y);
-    glutInitWindowSize(WINDOW_WIDTH, WINDOW_WIDTH);
+    glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
     windowId = glutCreateWindow("Object in Box with Shadow");
 
     glClearColor(1.0, 1.0, 1.0, 1.0);
@@ -111,11 +110,13 @@ int Control::init() {
     
     debugShader->use();
     debugShader->setMat4("lightPOVMat", lightPOVMat);
+    debugShader->setInt("showDepth", showDepth);
     debugShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     lightShader->use();
     lightShader->setMat4("lightPOVMat", lightPOVMat);
-    
+    lightShader->setInt("showShadow", showShadow);
+    lightShader->setInt("showLight", showLight);
     lightShader->setInt("shadowMap", SHADOW_TEX_LOC);
     lightShader->setInt("modelTexture", MODEL_TEX_LOC);
     
@@ -251,7 +252,7 @@ void Control::render() {
         
         //reset to defaults for colour buffer
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+        glViewport(0, 0, windowWidth, windowHeight);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glCullFace(GL_BACK);
         
@@ -342,7 +343,11 @@ void Control::updateLightProjMat() {
  *   width    the new window width in pixels
  *   height   the new window height in pixels
  */
-void Control::resizeWindow(int width, int height) {}
+void Control::resizeWindow(int width, int height) {
+    windowWidth = width;
+    windowHeight = height;
+    cam->setAspectRatio((float)width/height);
+}
 
 
 
@@ -389,14 +394,20 @@ void Control::keyboard(unsigned char key, int x, int y) {
     case 'w':
         cam->move(FORWARDS, 5);
         break;
-    case 's':
-        cam->move(BACKWARDS, 5);
+    case 'a': //turn on/off light
+        showLight = !showLight;
+        lightShader->use();
+        lightShader->setInt("showLight", showLight);
         break;
-    case 'a':
-        cam->rotate(YAW, (float)15);
+    case 's': //turn on/off shadow
+        showShadow = !showShadow;
+        lightShader->use();
+        lightShader->setInt("showShadow", showShadow);
         break;
-    case 'd':
-        cam->rotate(YAW, (float)-15);
+    case 'd': //turn on/off depth for light POV
+        showDepth = !showDepth;
+            debugShader->use();
+        debugShader->setInt("showDepth", showDepth);
         break;
     case 'g':
         cam->move(RIGHT, 5);

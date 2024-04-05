@@ -34,6 +34,12 @@ public:
 
 private:
     static Control* control;
+    float windowWidth = WINDOW_WIDTH;
+    float windowHeight = WINDOW_HEIGHT;
+    int renderMode = CAMERA_POV;
+    bool showShadow = true;
+    bool showLight = true;
+    bool showDepth = false;
     
     Camera* cam;
     Light* light;
