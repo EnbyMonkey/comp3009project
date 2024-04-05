@@ -2,8 +2,8 @@
 
 PalmTree::PalmTree() {
     ColourList colours;
-    colours.push_back(glm::vec4(0.459, 0.314, 0.18, 1)); //bark colour
-    colours.push_back(glm::vec4(0.267, 0.62, 0.298, 1)); //leaf colour
+    colours.push_back(glm::vec4(0.559, 0.414, 0.28, 1)); //bark colour
+    colours.push_back(glm::vec4(0.367, 0.72, 0.398, 1)); //leaf colour
     
     loadObj("free_palm.obj", colours);
 

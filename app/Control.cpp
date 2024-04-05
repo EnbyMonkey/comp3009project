@@ -108,11 +108,13 @@ int Control::init() {
     
     debugShader->use();
     debugShader->setMat4("lightPOVMat", lightPOVMat);
+    debugShader->setInt("showDepth", showDepth);
     debugShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     lightShader->use();
     lightShader->setMat4("lightPOVMat", lightPOVMat);
-    
+    lightShader->setInt("showShadow", showShadow);
+    lightShader->setInt("showLight", showLight);
     lightShader->setInt("shadowMap", SHADOW_TEX_LOC);
     lightShader->setInt("modelTexture", MODEL_TEX_LOC);
     
@@ -338,8 +340,6 @@ void Control::resizeWindow(int width, int height) {
     windowWidth = width;
     windowHeight = height;
     cam->setAspectRatio((float)width/height);
-    //update camera aspect ratio?
-    //gluPerspective(60.0f, (float)width/height, NEAR_PLANE, FAR_PLANE);
 }
 
 
@@ -387,14 +387,20 @@ void Control::keyboard(unsigned char key, int x, int y) {
     case 'w':
         cam->move(FORWARDS, 5);
         break;
-    case 's':
-        cam->move(BACKWARDS, 5);
+    case 'a': //turn on/off light
+        showLight = !showLight;
+        lightShader->use();
+        lightShader->setInt("showLight", showLight);
         break;
-    case 'a':
-        cam->rotate(YAW, (float)15);
+    case 's': //turn on/off shadow
+        showShadow = !showShadow;
+        lightShader->use();
+        lightShader->setInt("showShadow", showShadow);
         break;
-    case 'd':
-        cam->rotate(YAW, (float)-15);
+    case 'd': //turn on/off depth for light POV
+        showDepth = !showDepth;
+            debugShader->use();
+        debugShader->setInt("showDepth", showDepth);
         break;
     case 'g':
         cam->move(RIGHT, 5);

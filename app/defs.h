@@ -41,8 +41,8 @@
 #define LIGHT_POV 1
 
 //shadow map texture resolution
-#define MAP_WIDTH 1024
-#define MAP_HEIGHT 1024
+#define MAP_WIDTH 2048
+#define MAP_HEIGHT 2048
 
 #define UP 0
 #define DOWN 1
