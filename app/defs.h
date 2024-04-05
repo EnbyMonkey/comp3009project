@@ -25,7 +25,6 @@
 
 
 
-// perspective here
 // speeds
 
 //window properties
@@ -33,6 +32,9 @@
 #define WINDOW_HEIGHT 400
 #define WINDOW_POS_X 100
 #define WINDOW_POS_Y 100
+
+#define NEAR_PLANE 1.0
+#define FAR_PLANE 1000.0
 
 //render modes
 #define CAMERA_POV 0

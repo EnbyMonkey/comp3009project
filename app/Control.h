@@ -34,6 +34,9 @@ public:
 
 private:
     static Control* control;
+    float windowWidth = WINDOW_WIDTH;
+    float windowHeight = WINDOW_HEIGHT;
+    int renderMode = CAMERA_POV;
     
     Camera* cam;
     Light* light;

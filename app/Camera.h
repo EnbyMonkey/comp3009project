@@ -19,6 +19,7 @@ public:
     void setLookAtPoint(float x, float y, float z);
     void setPosition(float x, float y, float z);
     void setPosition(glm::vec3 dv);
+    void setAspectRatio(float ratio);
     
     
     void rotate(int axis, float degrees);

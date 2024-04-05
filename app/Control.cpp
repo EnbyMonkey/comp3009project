@@ -3,7 +3,6 @@
 
 //Globals
 Control *Control::control = NULL;
-int renderMode = CAMERA_POV;
 
 
 /** Constructor **/
@@ -32,7 +31,7 @@ int Control::initOpenGL(int argc, char **argv) {
     //initialize OpenGLwindow
     glutInitDisplayMode(UPGRADE_GL | GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH); 
     glutInitWindowPosition(WINDOW_POS_X, WINDOW_POS_Y);
-    glutInitWindowSize(WINDOW_WIDTH, WINDOW_WIDTH);
+    glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
     windowId = glutCreateWindow("Object in Box with Shadow");
 
     glClearColor(1.0, 1.0, 1.0, 1.0);
@@ -249,7 +248,7 @@ void Control::render() {
         
         //reset to defaults for colour buffer
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+        glViewport(0, 0, windowWidth, windowHeight);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glCullFace(GL_BACK);
         
@@ -335,7 +334,13 @@ void Control::loadMaterial(Model *model) {
  *   width    the new window width in pixels
  *   height   the new window height in pixels
  */
-void Control::resizeWindow(int width, int height) {}
+void Control::resizeWindow(int width, int height) {
+    windowWidth = width;
+    windowHeight = height;
+    cam->setAspectRatio((float)width/height);
+    //update camera aspect ratio?
+    //gluPerspective(60.0f, (float)width/height, NEAR_PLANE, FAR_PLANE);
+}
 
 
 
