@@ -102,15 +102,13 @@ void main() {
     
     // ambient
     vec3 ambient = light.ambient * material.ambient * fragColour;
-    //vec3 ambient = vec3(0); // for debugging
     
     // diffuse
     vec3 lightDir = normalize(light.direction); // get light direction ( = - light position)
     vec3 normal = normalize(frag.normal); // normalize fragment normal
     float diff = clamp(dot(normal, -lightDir), 0, 1);
-    //float diff = dot(normal, -lightDir);
 
-    vec3 diffuse = diff *material.diffuse * fragColour;
+    vec3 diffuse = diff * material.diffuse * fragColour;
     
     // specular
     vec3 viewDir = normalize(viewPos - frag.position);
@@ -121,7 +119,7 @@ void main() {
     spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
     
     vec3 specular = spec * material.specular * fragColour;
-    //vec3 specular = vec3(0);
+    //specular = vec3(0);
     
     // calculate shadow
     float shadow = 1; //opposite - "visibility"
