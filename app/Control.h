@@ -40,6 +40,7 @@ private:
     bool showShadow = true;
     bool showLight = true;
     bool showDepth = false;
+    bool twoLights = false;
     
     Camera* cam;
     std::vector<Light*> lights;

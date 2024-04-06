@@ -74,7 +74,7 @@ int Control::init() {
     
     //create lights
     Light *light1 = new Light(glm::vec3(0.2, 1, -1), 0.25, 40);
-    Light *light2 = new Light(glm::vec3(0.7, 1, -1), 0.25, 40);
+    Light *light2 = new Light(glm::vec3(0.9, 1, -1), 0.25, 40);
     lights.push_back(light1);
     lights.push_back(light2);
     
@@ -107,17 +107,15 @@ int Control::init() {
 
     
     //set shader uniforms that do not change
-    //set light POV mats
+    //set shadow maps
     for(int i = 0; i < lights.size(); i++) {
-        glm::mat4 lightPOVMat = lights[i]->getLightPOV();
-        
         lightShader->use();
-        lightShader->setMat4("lightPOVMat" + std::to_string(i + 1), lightPOVMat);
         lightShader->setInt("shadowMap" + std::to_string(i + 1), SHADOW_TEX_LOC + i);
     }
     
     lightShader->setInt("showShadow", showShadow);
     lightShader->setInt("showLight", showLight);
+    lightShader->setInt("twoLights", twoLights);
     lightShader->setInt("modelTexture", MODEL_TEX_LOC);
     
     debugShader->use();
@@ -371,7 +369,6 @@ void Control::resizeWindow(int width, int height) {
     windowWidth = width;
     windowHeight = height;
     cam->setAspectRatio((float)width/height);
-    updateLightProjMat();
 }
 
 
@@ -415,6 +412,16 @@ void Control::keyboard(unsigned char key, int x, int y) {
         winId = glutGetWindow();
         glutDestroyWindow(winId);
         exit(0);
+        break;
+    case '1': //one light
+        twoLights = false;
+        lightShader->use();
+        lightShader->setInt("twoLights", twoLights);
+        break;
+    case '2': //two lights
+        twoLights = true;
+        lightShader->use();
+        lightShader->setInt("twoLights", twoLights);
         break;
     case 'w':
         cam->move(FORWARDS, 5);
@@ -463,7 +470,6 @@ void Control::keyboard(unsigned char key, int x, int y) {
 
         break;
     }
-    updateLightProjMat();
     glutPostRedisplay();
 }
 
@@ -492,6 +498,5 @@ void Control::specialKeyboard(int key, int x, int y) {
 //            cam->rotate(ROLL, -1);
 //            break;
     }
-    updateLightProjMat();
     glutPostRedisplay();
 }
