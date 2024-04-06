@@ -104,7 +104,7 @@ void Model::loadObj(std::string filePath, ColourList colours) {
     auto& attrib = reader.GetAttrib();
     auto& shapes = reader.GetShapes();
     
-    int vtxNum = (int)attrib.vertices.size();
+    int vtxNum = (int)attrib.vertices.size();/*
     for(int i = 0; i < vtxNum; i+=3) {
         tinyobj::real_t vx = attrib.vertices[i + 0];
         tinyobj::real_t vy = attrib.vertices[i + 1];
@@ -123,8 +123,9 @@ void Model::loadObj(std::string filePath, ColourList colours) {
         
         Vertex vertex = { { vx, vy, vz, 1 }, {red, green, blue, 1}, {nx, ny, nz}, {tx, ty} };
         vertices.push_back(vertex);
-    }
-
+    }*/
+    vertices.resize(vtxNum);
+    
     // Loop over shapes
     for (size_t s = 0; s < shapes.size(); s++) {
         // Loop over faces(polygon)
@@ -136,10 +137,28 @@ void Model::loadObj(std::string filePath, ColourList colours) {
             for (size_t v = 0; v < fv; v++) {
                 // access to vertex
                 tinyobj::index_t idx = shapes[s].mesh.indices[index_offset + v];
-                indices.push_back(idx.vertex_index);
+                int vtxIndex = idx.vertex_index;
+                indices.push_back(vtxIndex);
+                
+                tinyobj::real_t vx = attrib.vertices[3*size_t(idx.vertex_index)+0];
+                tinyobj::real_t vy = attrib.vertices[3*size_t(idx.vertex_index)+1];
+                tinyobj::real_t vz = attrib.vertices[3*size_t(idx.vertex_index)+2];
+                
+                tinyobj::real_t nx = attrib.normals[3*size_t(idx.normal_index)+0];
+                tinyobj::real_t ny = attrib.normals[3*size_t(idx.normal_index)+1];
+                tinyobj::real_t nz = attrib.normals[3*size_t(idx.normal_index)+2];
+                
+                tinyobj::real_t tx = attrib.texcoords[2*size_t(idx.texcoord_index)+0];
+                tinyobj::real_t ty = attrib.texcoords[2*size_t(idx.texcoord_index)+1];
+                
+                /*tinyobj::real_t red = attrib.colors[3*size_t(idx.vertex_index)+0];
+                tinyobj::real_t green = attrib.colors[3*size_t(idx.vertex_index)+1];
+                tinyobj::real_t blue  = attrib.colors[3*size_t(idx.vertex_index)+2];*/
+                
+                vertices[vtxIndex] = { { vx, vy, vz, 1 }, colours[s], {nx, ny, nz}, {tx, ty} };
                 
                 //set colour according to shape
-                vertices[idx.vertex_index].colour = colours[s];
+                //vertices[vtxIndex].colour = colours[s];
             }
             index_offset += fv;
         }
