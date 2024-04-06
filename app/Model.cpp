@@ -57,7 +57,6 @@ struct material Model::getMaterial() {
 
 
 void Model::setTexture(Texture *texture, int repeats) {
-    checkError();
     this->texture = texture;
     
     //set number of texture repeats

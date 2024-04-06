@@ -69,8 +69,8 @@ void Light::bindShadowBuffer() {
 /**
  * Bind the shadow map texture
  */
-void Light::bindShadowTexture() {
-    shadowMap->bind(SHADOW_TEX_LOC);
+void Light::bindShadowTexture(int location) {
+    shadowMap->bind(location);
 }
 
 

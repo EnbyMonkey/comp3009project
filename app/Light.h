@@ -22,7 +22,7 @@ public:
     void setDirection(glm::vec3 dir);
     void setOrthoProj(std::vector<glm::vec3> fc);
     void bindShadowBuffer();
-    void bindShadowTexture();
+    void bindShadowTexture(int location);
     
     glm::mat4 getLightPOV();
     struct DirectionalLight getLightInfo();

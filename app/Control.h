@@ -40,9 +40,10 @@ private:
     bool showShadow = true;
     bool showLight = true;
     bool showDepth = false;
+    bool twoLights = false;
     
     Camera* cam;
-    Light* light;
+    std::vector<Light*> lights;
     Shader* lightShader;
     Shader* depthShader;
     Shader* debugShader;
