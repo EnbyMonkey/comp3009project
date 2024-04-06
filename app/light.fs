@@ -50,8 +50,8 @@ float calcShadow(vec3 lightDir) {
     if (lightPOVCoordinates.z <= 1) { //only compute shadow if within frustrum/light POV
         lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
         float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
-        //float acne = max(0.0025 * (1 - dot(frag.normal, lightDir)), 0.0005);
-        float acne = 0.005*tan(acos(clamp(dot(frag.normal, lightDir), 0, 1)));
+        //float acne = max(0.0025 * (1 - dot(normalize(frag.normal), lightDir)), 0.0005);
+        float acne = 0.005*tan(acos(clamp(dot(normalize(frag.normal), lightDir), 0, 1)));
 	    acne = clamp(acne, 0,0.02);
         
         vec2 poissonDisk[16] = vec2[]( 
@@ -108,10 +108,9 @@ void main() {
     vec3 lightDir = normalize(light.direction); // get light direction ( = - light position)
     vec3 normal = normalize(frag.normal); // normalize fragment normal
     float diff = clamp(dot(normal, -lightDir), 0, 1);
-    //float diff = 0;
-    
-    vec3 diffuse = diff * material.diffuse * fragColour;
-    
+    //float diff = dot(normal, -lightDir);
+
+    vec3 diffuse = diff *material.diffuse * fragColour;
     
     // specular
     vec3 viewDir = normalize(viewPos - frag.position);
@@ -122,7 +121,7 @@ void main() {
     spec = pow(max(dot(normal, halfwayDir), 0), light.specular);
     
     vec3 specular = spec * material.specular * fragColour;
-    
+    //vec3 specular = vec3(0);
     
     // calculate shadow
     float shadow = 1; //opposite - "visibility"

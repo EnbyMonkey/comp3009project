@@ -7,7 +7,6 @@ PalmTree::PalmTree() {
     
     loadObj("Free_Palm.obj", colours);
 
-
     // set material
     material.ambient = 1;
     material.diffuse = 1;
