@@ -56,7 +56,7 @@ float calcShadow(sampler2DShadow shadowMap, vec3 lightDir, vec4 posFromLightPOV)
         float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
         //float acne = max(0.0025 * (1 - dot(frag.normal, lightDir)), 0.0005);
         float acne = 0.005*tan(acos(clamp(dot(frag.normal, lightDir), 0, 1)));
-	    acne = clamp(acne, 0,0.01);
+	    acne = clamp(acne, 0,0.02);
         
         vec2 poissonDisk[16] = vec2[]( 
            vec2( -0.94201624, -0.39906216 ), 
@@ -96,6 +96,7 @@ vec3 calcLight(DirectionalLight light, sampler2DShadow shadowMap, vec3 fragColou
     vec3 lightDir = normalize(light.direction); // get light direction ( = - light position)
     vec3 normal = normalize(frag.normal); // normalize fragment normal
     float diff = clamp(dot(normal, -lightDir), 0, 1);
+    //float diff = 0;
     
     vec3 diffuse = diff * material.diffuse * fragColour;
     
