@@ -104,27 +104,13 @@ void Model::loadObj(std::string filePath, ColourList colours) {
     auto& attrib = reader.GetAttrib();
     auto& shapes = reader.GetShapes();
     
-    int vtxNum = (int)attrib.vertices.size();/*
-    for(int i = 0; i < vtxNum; i+=3) {
-        tinyobj::real_t vx = attrib.vertices[i + 0];
-        tinyobj::real_t vy = attrib.vertices[i + 1];
-        tinyobj::real_t vz = attrib.vertices[i + 2];
-        
-        tinyobj::real_t nx = attrib.normals[i + 0];
-        tinyobj::real_t ny = attrib.normals[i + 1];
-        tinyobj::real_t nz = attrib.normals[i + 2];
-        
-        tinyobj::real_t tx = attrib.texcoords[i + 0];
-        tinyobj::real_t ty = attrib.texcoords[i + 1];
-        
-        tinyobj::real_t red = attrib.colors[i + 0];
-        tinyobj::real_t green = attrib.colors[i + 1];
-        tinyobj::real_t blue  = attrib.colors[i + 2];
-        
-        Vertex vertex = { { vx, vy, vz, 1 }, {red, green, blue, 1}, {nx, ny, nz}, {tx, ty} };
-        vertices.push_back(vertex);
-    }*/
+    //resize to number of vertices
+    int vtxNum = (int)attrib.vertices.size();
     vertices.resize(vtxNum);
+    
+    //keep track of which vertices have already been set
+    std::vector<bool> set(vtxNum, false);
+    
     
     // Loop over shapes
     for (size_t s = 0; s < shapes.size(); s++) {
@@ -140,25 +126,25 @@ void Model::loadObj(std::string filePath, ColourList colours) {
                 int vtxIndex = idx.vertex_index;
                 indices.push_back(vtxIndex);
                 
-                tinyobj::real_t vx = attrib.vertices[3*size_t(idx.vertex_index)+0];
-                tinyobj::real_t vy = attrib.vertices[3*size_t(idx.vertex_index)+1];
-                tinyobj::real_t vz = attrib.vertices[3*size_t(idx.vertex_index)+2];
-                
-                tinyobj::real_t nx = attrib.normals[3*size_t(idx.normal_index)+0];
-                tinyobj::real_t ny = attrib.normals[3*size_t(idx.normal_index)+1];
-                tinyobj::real_t nz = attrib.normals[3*size_t(idx.normal_index)+2];
-                
-                tinyobj::real_t tx = attrib.texcoords[2*size_t(idx.texcoord_index)+0];
-                tinyobj::real_t ty = attrib.texcoords[2*size_t(idx.texcoord_index)+1];
-                
-                /*tinyobj::real_t red = attrib.colors[3*size_t(idx.vertex_index)+0];
-                tinyobj::real_t green = attrib.colors[3*size_t(idx.vertex_index)+1];
-                tinyobj::real_t blue  = attrib.colors[3*size_t(idx.vertex_index)+2];*/
-                
-                vertices[vtxIndex] = { { vx, vy, vz, 1 }, colours[s], {nx, ny, nz}, {tx, ty} };
-                
-                //set colour according to shape
-                //vertices[vtxIndex].colour = colours[s];
+                if(!set[vtxIndex]) { //only set a vertex once
+                    set[vtxIndex] = true;
+                    
+                    //vertex position
+                    tinyobj::real_t vx = attrib.vertices[3*size_t(idx.vertex_index)+0];
+                    tinyobj::real_t vy = attrib.vertices[3*size_t(idx.vertex_index)+1];
+                    tinyobj::real_t vz = attrib.vertices[3*size_t(idx.vertex_index)+2];
+                    
+                    //vertex normal
+                    tinyobj::real_t nx = attrib.normals[3*size_t(idx.normal_index)+0];
+                    tinyobj::real_t ny = attrib.normals[3*size_t(idx.normal_index)+1];
+                    tinyobj::real_t nz = attrib.normals[3*size_t(idx.normal_index)+2];
+                    
+                    //vertex texture coordinates
+                    tinyobj::real_t tx = attrib.texcoords[2*size_t(idx.texcoord_index)+0];
+                    tinyobj::real_t ty = attrib.texcoords[2*size_t(idx.texcoord_index)+1];
+                    
+                    vertices[vtxIndex] = { { vx, vy, vz, 1 }, colours[s], {nx, ny, nz}, {tx, ty} };
+                }
             }
             index_offset += fv;
         }
