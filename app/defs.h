@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string>
 #include <map>
+#include <vector>
 
 #include "GL/glm/glm.hpp"
 #include "GL/glm/gtc/matrix_transform.hpp"

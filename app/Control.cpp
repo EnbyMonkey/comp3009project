@@ -80,8 +80,10 @@ int Control::init() {
     
     //set the camera initial position
     cam = new Camera(glm::vec3(0, 200, 300), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-
     
+    // set the lights orthogonal projection
+    updateLightProjMat();
+
     //create all models
     models.push_back(new PalmTree());
     models.push_back(new Plane());
@@ -240,8 +242,8 @@ void Control::render() {
     else if (renderMode == CAMERA_POV){
         //first pass: light povs
         depthShader->use();
-        glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
-        
+        //glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
+   
         //create shadow map for each light
         for(int i = 0; i < lights.size(); i++) {
             //bind shadow buffer & clear
@@ -346,6 +348,17 @@ void Control::loadMaterial(Model *model) {
     lightShader->setFloat("material.radiation", material.radiation);
 }
 
+void Control::updateLightProjMat() {
+    // get frustum vertices from camera
+    std::vector<glm::vec3> fc = cam->getFrustumVertices();
+    
+    for(int i = 0; i < lights.size(); i++) {
+        lights[i]->setOrthoProj(fc);
+        
+        lightShader->use();
+        lightShader->setMat4("lightPOVMat" + std::to_string(i + 1), lights[i]->getLightPOV());
+    }
+}
 
 /**
  * React to window reshape events
@@ -358,6 +371,7 @@ void Control::resizeWindow(int width, int height) {
     windowWidth = width;
     windowHeight = height;
     cam->setAspectRatio((float)width/height);
+    updateLightProjMat();
 }
 
 
@@ -449,7 +463,7 @@ void Control::keyboard(unsigned char key, int x, int y) {
 
         break;
     }
-
+    updateLightProjMat();
     glutPostRedisplay();
 }
 
@@ -466,18 +480,18 @@ void Control::keyboard(unsigned char key, int x, int y) {
 void Control::specialKeyboard(int key, int x, int y) {
     switch (key) {
         case GLUT_KEY_LEFT:
-            cam->rotate(glm::vec3(0, -1, 0));
+            cam->rotate(YAW, 1.); // rotation around look-at axis
             break;
         case GLUT_KEY_RIGHT:
-            cam->rotate(glm::vec3(0, 1, 0));
+            cam->rotate(YAW, -1);
             break;
-        case GLUT_KEY_UP:
-            cam->rotate(glm::vec3(-1, 0, 0));
-            break;
-        case GLUT_KEY_DOWN:
-            cam->rotate(glm::vec3(1, 0, 0));
-            break;
+//        case GLUT_KEY_UP:
+//            cam->rotate(ROLL, 1);
+//            break;
+//        case GLUT_KEY_DOWN:
+//            cam->rotate(ROLL, -1);
+//            break;
     }
-    
+    updateLightProjMat();
     glutPostRedisplay();
 }
