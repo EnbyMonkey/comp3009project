@@ -7,8 +7,6 @@ public:
 	Plane();
 	~Plane();
 
-	Plane(std::map<std::string, unsigned int> attribs);
-
 	void render();
 };
 

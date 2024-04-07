@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string>
 #include <map>
+#include <vector>
 
 #include "GL/glm/glm.hpp"
 #include "GL/glm/gtc/matrix_transform.hpp"
@@ -25,7 +26,6 @@
 
 
 
-// perspective here
 // speeds
 
 //window properties
@@ -34,9 +34,16 @@
 #define WINDOW_POS_X 100
 #define WINDOW_POS_Y 100
 
+#define NEAR_PLANE 1.0
+#define FAR_PLANE 1000.0
+
+//render modes
+#define CAMERA_POV 0
+#define LIGHT_POV 1
+
 //shadow map texture resolution
-#define MAP_WIDTH 1024
-#define MAP_HEIGHT 1024
+#define MAP_WIDTH 2048
+#define MAP_HEIGHT 2048
 
 #define UP 0
 #define DOWN 1
@@ -54,8 +61,8 @@
 #define LIGHT 1
 
 //texture ids
-#define SHADOW_TEX_LOC 0
-#define MODEL_TEX_LOC 1
+#define MODEL_TEX_LOC 0
+#define SHADOW_TEX_LOC 1
 
 
 //here for now for debug

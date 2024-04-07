@@ -7,8 +7,6 @@
 #include "defs.h"
 #include "Texture.h"
 
-#include <vector>
-
 
 struct material {
     float ambient;
@@ -60,6 +58,8 @@ typedef struct Vertex Vertex;
 typedef std::vector<Vertex> Vertices;
 typedef std::vector<unsigned int> Indices;
 
+typedef std::vector<glm::vec4> ColourList;
+
 
 class Model {
 public:
@@ -69,7 +69,7 @@ public:
 	// methods
 	virtual void render();
     void initBuffers();
-    void loadObj(std::string filePath);
+    void loadObj(std::string filePath, ColourList colours);
 
 	glm::mat4 getModelMat();
     struct material getMaterial();

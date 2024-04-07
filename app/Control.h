@@ -7,6 +7,7 @@
 #include "Light.h"
 #include "Cube.h"
 #include "Plane.h"
+#include "PalmTree.h"
 #include "Shader.h"
 #include "Texture.h"
 
@@ -33,9 +34,17 @@ public:
 
 private:
     static Control* control;
+    float windowWidth = WINDOW_WIDTH;
+    float windowHeight = WINDOW_HEIGHT;
+    int renderMode = CAMERA_POV;
+    bool showShadow = true;
+    bool showLight = true;
+    bool showAliasing = false;
+    bool showDepth = false;
+    bool twoLights = false;
     
     Camera* cam;
-    Light* light;
+    std::vector<Light*> lights;
     Shader* lightShader;
     Shader* depthShader;
     Shader* debugShader;
@@ -56,6 +65,7 @@ private:
     void renderObjects(Shader *shader, int type);
     void loadLights();
     void loadMaterial(Model *model);
+    void updateLightProjMat();
 };
 
 
