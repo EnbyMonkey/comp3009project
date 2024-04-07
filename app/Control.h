@@ -39,6 +39,7 @@ private:
     int renderMode = CAMERA_POV;
     bool showShadow = true;
     bool showLight = true;
+    bool showAliasing = false;
     bool showDepth = false;
     bool twoLights = false;
     

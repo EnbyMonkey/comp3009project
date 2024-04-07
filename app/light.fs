@@ -37,6 +37,7 @@ uniform sampler2D modelTexture;
 
 uniform bool showShadow;
 uniform bool showLight;
+uniform bool showAliasing;
 
 out vec4 colour;
 
@@ -50,8 +51,15 @@ float calcShadow(sampler2DShadow shadowMap, vec3 lightDir, vec4 posFromLightPOV)
     if (lightPOVCoordinates.z <= 1) { //only compute shadow if within frustrum/light POV
         lightPOVCoordinates = (lightPOVCoordinates + 1) / 2; // scale coordinates to get in range [0, 1]
         float currDepth = lightPOVCoordinates.z; // the z coordinate stores the distance of the fragment from the light
-
+        
         float acne = 0.02; //shadow bias
+        lightPOVCoordinates.z -= acne;
+        
+        if(showAliasing) { //just use single value/no anti-aliasing
+            shadow -= 0.8 * (1.0 - texture(shadowMap, vec3(lightPOVCoordinates.xy, lightPOVCoordinates.z)));
+            return shadow;
+        }
+        
         
         //use poisson disk sampling distribution for anti-aliasing
         vec2 poissonDisk[16] = vec2[]( 
@@ -75,12 +83,12 @@ float calcShadow(sampler2DShadow shadowMap, vec3 lightDir, vec4 posFromLightPOV)
         
         int sampleNum = 16; //check this many nearby texels
         float maxShadow = 0.8; //don't go darker than this
+        float spread = 700.0;
         
-        for (int i=0; i<sampleNum; i++){
-            shadow -= (maxShadow/sampleNum) * (1.0 - texture(shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/700.0,  lightPOVCoordinates.z - acne)));
+        for (int i = 0; i < sampleNum; i++){
+            shadow -= (maxShadow/sampleNum) * (1.0 - texture(shadowMap, vec3(lightPOVCoordinates.xy + poissonDisk[i]/spread,  lightPOVCoordinates.z)));
         }
     }
-    
     return shadow;
 }
 

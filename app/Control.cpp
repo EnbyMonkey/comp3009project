@@ -115,6 +115,7 @@ int Control::init() {
     
     lightShader->setInt("showShadow", showShadow);
     lightShader->setInt("showLight", showLight);
+    lightShader->setInt("showAliasing", showAliasing);
     lightShader->setInt("twoLights", twoLights);
     lightShader->setInt("modelTexture", MODEL_TEX_LOC);
     
@@ -440,6 +441,14 @@ void Control::keyboard(unsigned char key, int x, int y) {
         showDepth = !showDepth;
             debugShader->use();
         debugShader->setInt("showDepth", showDepth);
+        break;
+    case 'f': //turn on/off anti-aliasing
+        showAliasing = !showAliasing;
+        lightShader->use();
+        lightShader->setInt("showAliasing", showAliasing);
+        break;
+    case 'r': //set camera to a position that shows aliasing better
+        cam->setCamera(glm::vec3(-56.574120, 135.0, -2.148535), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
         break;
     case 'g':
         cam->move(RIGHT, 5);
