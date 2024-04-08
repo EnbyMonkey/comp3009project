@@ -1,0 +1,136 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage[margin=1in]{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={Overleaf Example},
+    pdfpagemode=FullScreen,
+}
+
+\newcommand\T{\rule{0pt}{2.6ex}} % insert \T to add upwards vertical space
+\newcommand\B{\rule[-1.2ex]{0pt}{0pt}} % insert \B to add downwards vertical space
+
+\title{Object that is not a Box with Shadow \\ \large Project Report - COMP 3009 }
+\author{Ashley McDonald (101119938) \\ \'Emile Greer (100914184)}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\listoffigures
+\listoftables
+\thispagestyle{empty}
+
+\section{Introduction}
+The project's primary objective is to produce realistic shadows in real-time. This was accomplished through the use of shadow mapping--—a technique that utilizes depth comparison via a two-pass rendering cycle to compute shadows. The result is a dynamic
+enhancements, including Moiré pattern negation, projection frustum tuning, and several anti-aliasing techniques. The ability to toggle a secondary light adds greater depth to the shadowing
+
+\section{Project} %(4-7 pages including images)
+
+\subsection{Project Overview} %1-3p
+The concept of shadow mapping is based on the following observation: if the light can "see" a fragment, it should be lit. If it cannot see it, then it must be in shadow. Thus, by calculating the depth values of fragments from the light's point of view, shadows can be calulated in real-time during the rendering process through the use of two shaders. 
+
+\begin{multicols}{2}
+    \begin{figure}[H]
+        \includegraphics[width=0.45\textwidth]{light-pov-depth.png}
+        \caption{Visualization of the light's view of depth values}
+    \end{figure}
+    \columnbreak
+
+    % go into more detail to take up space
+    The first pass considers the scene from the light's point of view. Instead of passing the camera's view-projection matrix to the shader, one created for the light is used. Within the vertex shader, the position of each vertex in light-space is then calculated and passed to the fragment shader to be interpolated. It then renders to a depth buffer rather than colour, storing these depth values within a texture for later use.
+\end{multicols} 
+
+The second pass is the normal rendering of the scene: from the camera's point of view, rendering to the colour buffer. The light is calculated within the shader as normal (using the Blinn-Phong model), with the calculated shadow value altering the specular and diffuse components of the light.
+
+In the vertex shader, the vertex's position in light-space is also computed using the light's view-projection matrix. This allows for direct comparison with the depth values computed earlier. If a fragment's depth value (from the light's POV) is greater than the closest fragment to the light at the same xy position, then it is ocluded. 
+
+
+\subsection{What special features were incorporated into the project} %0.5-1p
+%will turn these bullet points into something better later
+\begin{itemize}    
+    \item Blinn-Phong lighting model
+    \item Depth buffer rendering to texture
+    \item Percentage Closer Filtering (PCF)
+    \begin{itemize}
+        \item Anti-aliasing for smoother shadows
+        \item Turn hard, jagged lines into smoother transitions
+        \item Hardware-side optimization
+    \end{itemize}
+    \item Poisson-Disk sampling
+    \begin{itemize}
+        \item Further improve anti-aliasing
+        \item Introduce variability rather than uniform fade
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Special Elements} %01-2p
+% poisson-disk sampling & projection tuning?
+
+\subsection{Originality} %0.5p
+
+
+\subsection{External Resources} %0.5p
+\begin{itemize}
+    \item \href{https://github.com/tinyobjloader/tinyobjloader}{tinyobjloader} for loading models.
+    \item stb_image for loading images
+    \item \href{https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-16-shadow-mapping/}{opengl-tutorial} for Poisson-Disk sampling values
+\end{itemize}
+
+
+\subsection{What was not accomplished} %0.5p
+More advanced camera controls
+Originally, we had planned to impliment different light types such as point or spot lights. However, we decided to focus our time on the enhancement of the shadows themselves.
+
+\subsection{What was hard} %0.25-0.5p
+
+\section{Project Work} %0.25 not inc table
+\begin{table}
+\begin{tabular}{ |l|l|l|l| } 
+    \hline
+    Task & Time Estimate & Actual Time & Reasons \\ \hline
+    Overall Effort & & & \\ \hline
+    Researching and Design & & & \\ \hline
+    Design of Code & & & \\ \hline
+    Implementation & & & \\ \hline
+    Integration and Testing & & & \\ \hline
+    Incorporation of special features & & & \\ \hline
+    Other & & & \\ \hline
+\end{tabular}
+\caption{Project Schedule}
+\end{table}
+
+
+\section{Special Instructions} %0.5p
+% where we put glm
+\subsection{Keyboard controls}
+\begin{tabular}{ l l } 
+    1 & Show only one light \\
+    2 & Show two lights \\
+    l & Switch to (first) light point of view \\
+    k & Switch to camera point of view \\
+    a & Toggle lighting on/off \\
+    s & Toggle shadows on/off \\
+    d & Toggle between colour and depth modes in light point of view \\
+    f & Toggle anti-aliasing on/off \\
+    $\leftarrow$ & Rotate left around model
+    $\rightarrow$ & Rotate right around model
+\end{tabular}
+
+\section{Grade} %0.25p
+
+\section{Conclusions} %0.5-1p
+
+\end{document}
