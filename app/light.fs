@@ -135,9 +135,8 @@ void main() {
     }
     //only show shadow
     if(!showLight) {
-        float shadow1 = calcShadow(shadowMap1, normalize(light1.direction), frag.posFromLightPOV1);
-        float shadow2 = calcShadow(shadowMap2, normalize(light2.direction), frag.posFromLightPOV2);
-        colour = vec4((shadow1 + shadow2) * fragColour * lightIntensity, 1);
+        float shadow = calcShadow(shadowMap1, normalize(light1.direction), frag.posFromLightPOV1);
+        colour = vec4(shadow * fragColour, 1);
         return;
     }
     //show light and maybe shadow:
