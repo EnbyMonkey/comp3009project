@@ -33,14 +33,14 @@
 \listoftables
 \thispagestyle{empty}
 
-\section{Introduction}
+\section{Introduction} % (0.5 - 1 page)
 The project's primary objective is to produce realistic shadows in real-time. This was accomplished through the use of shadow mapping--—a technique that utilizes depth comparison via a two-pass rendering cycle to compute shadows. The result is a dynamic
-enhancements, including Moiré pattern negation, projection frustum tuning, and several anti-aliasing techniques. The ability to toggle a secondary light adds greater depth to the shadowing
+enhancement, including Moiré pattern negation, orthographic projection tuning, and several anti-aliasing techniques. The ability to toggle a secondary light adds greater depth to the shadowing.
 
 \section{Project} %(4-7 pages including images)
 
 \subsection{Project Overview} %1-3p
-The concept of shadow mapping is based on the following observation: if the light can "see" a fragment, it should be lit. If it cannot see it, then it must be in shadow. Thus, by calculating the depth values of fragments from the light's point of view, shadows can be calulated in real-time during the rendering process through the use of two shaders. 
+The concept of shadow mapping is based on the following observation: if the light can 'see' a fragment, it should be lit. If it cannot see it, then it must be in shadow. Thus, by calculating the depth values of fragments from the light's point of view, shadows can be calculated in real-time during the rendering process through the use of two shaders. 
 
 \begin{multicols}{2}
     \begin{figure}[H]
@@ -54,8 +54,10 @@ The concept of shadow mapping is based on the following observation: if the ligh
 \end{multicols} 
 
 The second pass is the normal rendering of the scene: from the camera's point of view, rendering to the colour buffer. The light is calculated within the shader as normal (using the Blinn-Phong model), with the calculated shadow value altering the specular and diffuse components of the light.
+% the depth calculation in the depth shader is calculated differently (on the GPU, hardware/implementation dependent) than in the light shader
+% can lead to small rounding errors which can contribute to the peter panning effect
 
-In the vertex shader, the vertex's position in light-space is also computed using the light's view-projection matrix. This allows for direct comparison with the depth values computed earlier. If a fragment's depth value (from the light's POV) is greater than the closest fragment to the light at the same xy position, then it is ocluded. 
+In the vertex shader, the vertex's position in light-space is also computed using the light's view-projection matrix. This allows for direct comparison with the depth values computed earlier. If a fragment's depth value (from the light's POV) is greater than the closest fragment to the light at the same xy position, then it is occluded. 
 
 
 \subsection{What special features were incorporated into the project} %0.5-1p
@@ -67,12 +69,12 @@ In the vertex shader, the vertex's position in light-space is also computed usin
     \begin{itemize}
         \item Anti-aliasing for smoother shadows
         \item Turn hard, jagged lines into smoother transitions
-        \item Hardware-side optimization
+        \item Hardware optimization
     \end{itemize}
     \item Poisson-Disk sampling
     \begin{itemize}
         \item Further improve anti-aliasing
-        \item Introduce variability rather than uniform fade
+        \item Introduce variability rather than uniform fade BANDING
     \end{itemize}
 \end{itemize}
 
@@ -80,42 +82,50 @@ In the vertex shader, the vertex's position in light-space is also computed usin
 % poisson-disk sampling & projection tuning?
 
 \subsection{Originality} %0.5p
+% detail to shadow, fishy boy, obj loader, two lights and a partridge in a pear trea
 
 
 \subsection{External Resources} %0.5p
 \begin{itemize}
     \item \href{https://github.com/tinyobjloader/tinyobjloader}{tinyobjloader} for loading models.
-    \item stb_image for loading images
+    \item stb\_image for loading images
     \item \href{https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-16-shadow-mapping/}{opengl-tutorial} for Poisson-Disk sampling values
+    \item palm tree model
 \end{itemize}
 
 
 \subsection{What was not accomplished} %0.5p
 More advanced camera controls
-Originally, we had planned to impliment different light types such as point or spot lights. However, we decided to focus our time on the enhancement of the shadows themselves.
+Originally, we had planned to implement different light types such as point or spot lights. However, we decided to focus our time on the enhancement of the shadows themselves.
+Skybox.
+model texture
 
 \subsection{What was hard} %0.25-0.5p
+poor models initially, difficult to detect/debug lighting/shadow issues
+obj loader
+depth map
+lots of incorrect implementations of shadow
 
 \section{Project Work} %0.25 not inc table
-\begin{table}
+documentation: class diagrams, task list, feature list, priority list -> before coding
+\begin{table}[!htb]
 \begin{tabular}{ |l|l|l|l| } 
     \hline
-    Task & Time Estimate & Actual Time & Reasons \\ \hline
-    Overall Effort & & & \\ \hline
-    Researching and Design & & & \\ \hline
-    Design of Code & & & \\ \hline
-    Implementation & & & \\ \hline
-    Integration and Testing & & & \\ \hline
-    Incorporation of special features & & & \\ \hline
-    Other & & & \\ \hline
+    Task & Time Estimate & Actual Time & Reasons \\ \hline \hline
+    Overall Effort & 7 weeks & 9 weeks & Lots of bugs, poor online resources. \\ \hline
+    Researching and Design & 1 week & 2 weeks & Changed some things after project mid-point meeting. \\ \hline
+    Design of Code & 1 weeks & 2 weeks & Created new classes as needed. \\ \hline
+    Implementation & 4 weeks & 7 weeks & Many unforeseen issues. Fine tuning shadow was very complex. \\ \hline
+    Integration and Testing & 1 week & 0.5 weeks & We tested throughout the development process, and kept our work integrated at all times. \\ \hline
+    Incorporation of special features & 1 week & 2 weeks & We decided to add features.\\ \hline
 \end{tabular}
 \caption{Project Schedule}
 \end{table}
 
 
 \section{Special Instructions} %0.5p
-% where we put glm
-\subsection{Keyboard controls}
+% where we put glm -> monkey
+\subsection{Keyboard controls} % dash
 \begin{tabular}{ l l } 
     1 & Show only one light \\
     2 & Show two lights \\
@@ -125,7 +135,7 @@ Originally, we had planned to impliment different light types such as point or s
     s & Toggle shadows on/off \\
     d & Toggle between colour and depth modes in light point of view \\
     f & Toggle anti-aliasing on/off \\
-    $\leftarrow$ & Rotate left around model
+    $\leftarrow$ & Rotate left around model \\
     $\rightarrow$ & Rotate right around model
 \end{tabular}
 

@@ -41,3 +41,9 @@
 .vs/
 Debug/
 x64/Debug/
+
+*.aux
+*.lof
+*.log
+*.lot
+*.toc
