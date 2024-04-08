@@ -55,7 +55,7 @@ void Light::setOrthoProj(std::vector<glm::vec3> fc) {
     }
 
     // set the orthogonal projection matrix
-    projMat = glm::ortho(min_x/7, max_x/8, min_y/16, max_y, min_z/16, max_z);
+    projMat = glm::ortho(min_x/7, max_x/8, min_y/16, max_y, min_z/16, max_z*4/3);
 }
 
 /**
