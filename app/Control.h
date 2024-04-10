@@ -25,7 +25,6 @@ public:
     //static callbacks
     static void renderCB();
     static void resizeWindowCB(int width, int height);
-    static void timerCB(int operation);
     
     static void keyboardCB(unsigned char key, int x, int y);
     static void specialKeyboardCB(int key, int x, int y);
@@ -59,8 +58,6 @@ private:
     void specialKeyboard(int key, int x, int y); //other keys
     void mouse(int x, int y); //movement while button pressed
     void passiveMouse(int x, int y); //movement when none
-
-    int timer(int operation);
     
     void renderObjects(Shader *shader, int type);
     void loadLights();

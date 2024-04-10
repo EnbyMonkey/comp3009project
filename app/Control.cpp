@@ -48,10 +48,8 @@ int Control::initOpenGL(int argc, char **argv) {
     glutSpecialFunc(Control::specialKeyboardCB);
     glutMotionFunc(Control::mouseCB);
     glutPassiveMotionFunc(Control::passiveMouseCB);
-    //glutTimerFunc(FRAME_TIME, Control::timerCB, UPDATE_RENDERRED_OBJECTS);
     
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    //create menu
 
     GLenum res = glewInit();
     if (res != GLEW_OK) {
@@ -126,12 +124,6 @@ int Control::init() {
     
     loadLights(); //send light attributes
     
-    
-    //shader debug
-    //lightShader->printShaderStatus();
-    //depthShader->printShaderStatus();
-    // debugShader->printShaderStatus();
-    
     return 0;
 }
 
@@ -161,18 +153,6 @@ void Control::renderCB() { control->render(); }
  */
 void Control::resizeWindowCB(int width, int height) { control->resizeWindow(width, height); }
 
-
-
-/**
- * Callback for timer triggered after a certain amount of milliseconds
- *
- * @params
- *   operation   previously set arbitrary data passed to callback?
- */
-void Control::timerCB(int operation) {
-    //glutTimerFunc(FRAME_TIME, Control::timerCB, UPDATE_RENDERRED_OBJECTS);
-    //control->timer(operation);
-}
 
 
 /**
@@ -235,14 +215,16 @@ void Control::render() {
          
          debugShader->use();
          renderObjects(debugShader, DEPTH);
-         checkError();
     }
     //show normal camera view
     else if (renderMode == CAMERA_POV){
         //first pass: light povs
         depthShader->use();
-        //glCullFace(GL_FRONT); //help prevent peter panning (shadow gaps)
    
+        //don't waste time calculating both lights if only rendering one
+        int lightNum = (int) lights.size();
+        if(!twoLights) lightNum = 1;
+        
         //create shadow map for each light
         for(int i = 0; i < lights.size(); i++) {
             //bind shadow buffer & clear
@@ -253,9 +235,7 @@ void Control::render() {
             
             //render the objects
             renderObjects(depthShader, DEPTH);
-            checkError();
         }
-        
         
         
         
@@ -263,7 +243,6 @@ void Control::render() {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glViewport(0, 0, windowWidth, windowHeight);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glCullFace(GL_BACK);
         
         
         
@@ -287,7 +266,6 @@ void Control::render() {
         
         //render the objects
         renderObjects(lightShader, LIGHT);
-        checkError();
     }
     
     glutSwapBuffers();
@@ -407,77 +385,71 @@ void Control::keyboard(unsigned char key, int x, int y) {
     int winId;
 
     switch (key) {
-    case 033:
-    case 'Q':
-    case 'q':
-        winId = glutGetWindow();
-        glutDestroyWindow(winId);
-        exit(0);
-        break;
-    case '1': //one light
-        twoLights = false;
-        lightShader->use();
-        lightShader->setInt("twoLights", twoLights);
-        break;
-    case '2': //two lights
-        twoLights = true;
-        lightShader->use();
-        lightShader->setInt("twoLights", twoLights);
-        break;
-    case 'w':
-        cam->move(FORWARDS, 5);
-        break;
-    case 'a': //turn on/off light
-        showLight = !showLight;
-        lightShader->use();
-        lightShader->setInt("showLight", showLight);
-        break;
-    case 's': //turn on/off shadow
-        showShadow = !showShadow;
-        lightShader->use();
-        lightShader->setInt("showShadow", showShadow);
-        break;
-    case 'd': //turn on/off depth for light POV
-        showDepth = !showDepth;
-            debugShader->use();
-        debugShader->setInt("showDepth", showDepth);
-        break;
-    case 'f': //turn on/off anti-aliasing
-        showAliasing = !showAliasing;
-        lightShader->use();
-        lightShader->setInt("showAliasing", showAliasing);
-        break;
-    case 'r': //set camera to a position that shows aliasing better
-        cam->setCamera(glm::vec3(-56.574120, 135.0, -2.148535), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-        break;
-    case 'g':
-        cam->move(RIGHT, 5);
-        break;
-    case 'G':
-        cam->move(LEFT, 5);
-        break;
-    case 'h':
-        cam->move(UP, 5);
-        break;
-    case 'H':
-        cam->move(DOWN, 5);
-        break;
-    case 'z':
-        cam->zoomIn(); //change these to gen
-        break;
-    case 'Z':
-        cam->zoomOut();
-        break;
-            
-    case 'l':
-        renderMode = LIGHT_POV;
-        break;
-    case 'k':
-        renderMode = CAMERA_POV;
-        break;
-    default:
-
-        break;
+        case 'Q':
+        case 'q':
+            winId = glutGetWindow();
+            glutDestroyWindow(winId);
+            exit(0);
+            break;
+        case '1': //one light
+            twoLights = false;
+            lightShader->use();
+            lightShader->setInt("twoLights", twoLights);
+            break;
+        case '2': //two lights
+            twoLights = true;
+            lightShader->use();
+            lightShader->setInt("twoLights", twoLights);
+            break;
+        case 'a': //turn on/off light
+            showLight = !showLight;
+            lightShader->use();
+            lightShader->setInt("showLight", showLight);
+            break;
+        case 's': //turn on/off shadow
+            showShadow = !showShadow;
+            lightShader->use();
+            lightShader->setInt("showShadow", showShadow);
+            break;
+        case 'd': //turn on/off depth for light POV
+            showDepth = !showDepth;
+                debugShader->use();
+            debugShader->setInt("showDepth", showDepth);
+            break;
+        case 'f': //turn on/off anti-aliasing
+            showAliasing = !showAliasing;
+            lightShader->use();
+            lightShader->setInt("showAliasing", showAliasing);
+            break;
+        case 'r': //set camera to a position that shows aliasing better
+            cam->setCamera(glm::vec3(-56.574120, 135.0, -2.148535), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+            break;
+        case 'g':
+            cam->move(RIGHT, 5);
+            break;
+        case 'G':
+            cam->move(LEFT, 5);
+            break;
+        case 'h':
+            cam->move(UP, 5);
+            break;
+        case 'H':
+            cam->move(DOWN, 5);
+            break;
+        case 'z':
+            cam->zoomIn();
+            break;
+        case 'Z':
+            cam->zoomOut();
+            break;
+        case 'l':
+            renderMode = LIGHT_POV;
+            break;
+        case 'k':
+            renderMode = CAMERA_POV;
+            break;
+        default:
+            break;
     }
     glutPostRedisplay();
 }
@@ -500,12 +472,6 @@ void Control::specialKeyboard(int key, int x, int y) {
         case GLUT_KEY_RIGHT:
             cam->rotate(YAW, -1);
             break;
-//        case GLUT_KEY_UP:
-//            cam->rotate(ROLL, 1);
-//            break;
-//        case GLUT_KEY_DOWN:
-//            cam->rotate(ROLL, -1);
-//            break;
     }
     glutPostRedisplay();
 }

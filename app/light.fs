@@ -56,7 +56,7 @@ float calcShadow(sampler2DShadow shadowMap, vec3 lightDir, vec4 posFromLightPOV)
         lightPOVCoordinates.z -= acne;
         
         if(showAliasing) { //just use single value/no anti-aliasing
-            shadow -= 0.8 * (1.0 - texture(shadowMap, vec3(lightPOVCoordinates.xy, lightPOVCoordinates.z)));
+            shadow -= 0.8 * (1.0 - texture(shadowMap, lightPOVCoordinates));
             return shadow;
         }
         
