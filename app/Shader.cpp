@@ -17,8 +17,6 @@ Shader::Shader(std::string vertexShaderFilePath, std::string fragmentShaderFileP
 	std::ifstream vertexShaderFile;
 	std::ifstream fragmentShaderFile;
 
-	// TODO: implement error checking for file stream objects
-
 	//open files
 	vertexShaderFile.open(vertexShaderFilePath);
 	fragmentShaderFile.open(fragmentShaderFilePath);
@@ -100,7 +98,7 @@ void Shader::use() {
 }
 
 std::map<std::string, GLuint> Shader::getAttribLocations() {
-	GLint i, count, size;
+	GLint count, size;
 	GLenum type; // type of the variable (float, vec3 or mat4, etc)
 
 	const GLsizei bufSize = 16; // maximum name length

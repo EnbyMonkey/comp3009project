@@ -44,7 +44,6 @@ private:
     float nearPlane;
     float farPlane;
     
-    //move these to defs only
     float moveSpeed;
     float rotateSpeed;
     float zoomSpeed;

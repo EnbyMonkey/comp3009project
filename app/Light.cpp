@@ -22,7 +22,7 @@ Light::~Light() {}
  * Set the light's current direction
  *
  * @params
- *    dir  the light's new directionn as a vector
+ *    dir  the light's new direction as a vector
  */
 void Light::setDirection(glm::vec3 dir) {
     lightData.direction = dir;
