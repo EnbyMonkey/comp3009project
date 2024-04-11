@@ -22,61 +22,60 @@
 \newcommand\B{\rule[-1.2ex]{0pt}{0pt}} % insert \B to add downwards vertical space
 
 \title{Shadow Mapping \\ \large Individual Report - COMP 3009 }
-\author{Ashley McDonald (101119938)}
+\author{\'Emile Greer (100914184)}
 \date{}
 
 \begin{document}
 
 \maketitle
-\tableofcontents
 \thispagestyle{empty}
 
 \section{Introduction} %0.5p
+This project was a lot of fun to work on, and I am very grateful to have had such an amazing group partner. We started working on the project immediately after we submitted the proposal, and we worked consistently throughout the entire term. We each excelled in different aspects of the project, which meant that there were rarely times when neither of us knew what to do. Besides our regularly meetings, we had good communication and I never wondered when Ashley would follow up on something that I had asked about. We discussed nearly every design decision together (Should we have a light class? Where should the object's geometry be initialized? What variable name should we use for this uniform?). This meant that I was never surprised or confused by a sudden unexpected change in the code. Although we implemented different features, we understood how every feature was implemented. This was especially helpful when it came to debugging. We had many obscure bugs that were difficult to trace. When a bug was especially difficult to fix, we were able to turn to our partner for help without needing to explain the current feature implementation from the beginning.
+
+During the presentation, I was surprised to learn that in some groups, team members had worked separately and only near the end of the term integrated their individual works into a single project. This is not the approach we took, and I don't think it is a good way to approach a team project. Ashley and I worked as a team from the beginning, consulted on nearly every aspect of the project, reviewed every feature the other had implemented, and asked questions any time something was not clear. Task division was done according to each person's strength or preference.
+
 
 \section{Tasks} %1p
-\subsection{Team Tasks}
-Both
+Some tasks were done collaboratively, and cannot be meaningfully split according to which person did what. The following are the aspects of the project we worked on together.
 \begin{itemize}
+    \item Proposal submission
+    \item Project design
     \item Documentation: class diagrams, feature list, priority list, task list, github issues
-    \item obj loader
-    \item model class
-    \item debugging
-    \item design
-    \item proposal thingy
-    \item presentaiton fhidsfhdkslkf
-    \item this goddamn report fuck you nussy I hate you so much
+    \item Model class
+    \item Integrating the TinyObjLoader
+    \item Debugging
+    \item Project presentation and demo
+    \item Final report
 \end{itemize}
 
-Monkey
+The following tasks were primarily my responsibility:
 \begin{itemize}
-    \item light orthographic projection make perfect (weird old man panning for gold)
-    \item light shader
-    \item shader class
-    \item shadow acne
-    \item palm tree class
+    \item Shader class
+    \item Light shader (second-pass shader)
+    \item Shadow acne
+    \item Light orthographic projection
+    \item Palm tree class
 \end{itemize}
 
-Dash
+The following tasks were primarily Ashley's responsibility:
 \begin{itemize}
-    \item Percentage Closer Filtering
-    \item Texture class
-    \item Light class
-    \item Camera class
-    \item Depth shader
     \item Control class
-    \item fishy boy $\alpha$
-\end{itemize}
-
-
-
-\subsection{Individual Tasks and Role}
-\begin{itemize}
-    \item 
+    \item Camera class
+    \item Light class
+    \item Texture class
+    \item Depth shader (first-pass shader)
+    \item Percentage Closer Filtering
+    \item Poisson-Disk distribution
 \end{itemize}
 
 \section{Grade} %0.5p
 \subsection{Individual Grades}
+I would give Ashley 52 and I would give myself 48, for the simple reason that I was not able to contribute quite as much time as she did. I am currently taking 5 COMP curses, 4 of which have group projects, and there are simply not enough hours in the day. However, we both invested a significant amount of time and effort, and therefore our grades are nearly the same. In terms of the complexity of our contributions, I would say we both worked on equally complex aspects of the project.
+
+I understand that the purpose of this section is to identify imbalances in project contribution. In our case, I don't feel that there is much that I can say about the distribution of work other than it was nearly equal, and that we both worked really hard on this project. Without Ashley, I would have struggled with many aspects of this project, and I suspect that she would say the same thing about me.
 
 \section{Conclusions and Lessons Learned} %0.5
+Most of what I learned this term came from working on this project. It was also an opportunity to work in a team setting, which until this term had been a rare occurrence. During my previous undergrad in math, collaboration was very common and encouraged. Unfortunately, in computer science at Carleton there is a culture of isolationism and mistrust, which I find really unfortunate. Working on this project with Ashley reminded me of just how much fun something can be when it is shared with others. It was rewarding to see our project come together, especially since we wrote all of our code from scratch. There isn't much I would have changed in this project, given the time constraints. More models and a skybox would have made the scene feel complete, but the focus ultimately was on the shadowing. Too much visual noise would simply detract from highlighting the aspects of the shadow that we spent so much time on.
 
 \end{document}
