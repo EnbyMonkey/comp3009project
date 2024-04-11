@@ -17,11 +17,12 @@
     pdftitle={Overleaf Example},
     pdfpagemode=FullScreen,
 }
+\setcounter{secnumdepth}{0}
 
 \newcommand\T{\rule{0pt}{2.6ex}} % insert \T to add upwards vertical space
 \newcommand\B{\rule[-1.2ex]{0pt}{0pt}} % insert \B to add downwards vertical space
 
-\title{Object that is not a Box with Shadow \\ \large Project Report - COMP 3009 }
+\title{Realistic Shadowing \\ \large Project Report - COMP 3009 }
 \author{Ashley McDonald (101119938) \\ \'Emile Greer (100914184)}
 \date{}
 
@@ -32,99 +33,180 @@
 \listoffigures
 \listoftables
 \thispagestyle{empty}
+\pagebreak
 
 \section{Introduction} % (0.5 - 1 page)
-The project's primary objective is to produce realistic shadows in real-time. This was accomplished through the use of shadow mapping--—a technique that utilizes depth comparison via a two-pass rendering cycle to compute shadows. The result is a dynamic
-enhancement, including Moiré pattern negation, orthographic projection tuning, and several anti-aliasing techniques. The ability to toggle a secondary light adds greater depth to the shadowing.
+The primary purpose of this project was to produce high quality, dynamic shadowing. This was accomplished through the use of shadow mapping---a technique that utilizes depth comparison via a two-pass rendering cycle to compute shadows. On it's own, shadow mapping produces shadowing that exhibits unwanted properties such as shadow acne (also referred to as Moir\'e patterning) and aliasing. Therefore, the main task for this project was to investigate different techniques which might allow us to mitigate or completely eliminate such issues. The four main techniques we applied were biasing, orthographic projection fitting, Percentage Closer Filtering, and Poisson-Disk distribution sampling. The result is a smooth shadow which exhibits almost no discernible artifacts. The ability to toggle a secondary light adds greater depth to the shadowing, further demonstrating the quality and realism of the generated shadows. Secondary objectives included using an object loader library to allow for a more complex model with self-shadowing and simple texturing of the planar surface to add visual interest.
 
-\section{Project} %(4-7 pages including images)
+%\section{Project} %(4-7 pages including images)
 
-\subsection{Project Overview} %1-3p
-The concept of shadow mapping is based on the following observation: if the light can 'see' a fragment, it should be lit. If it cannot see it, then it must be in shadow. Thus, by calculating the depth values of fragments from the light's point of view, shadows can be calculated in real-time during the rendering process through the use of two shaders. 
+\section{Project Overview} %1-3p
+The concept of shadow mapping is based on the following observation: if the light can 'see' a fragment, it should be lit. If the light cannot see a fragment, then it must be in shadow. Thus, by calculating the depth values of fragments from the light's point of view (i.e. the distance from the light to a fragment), shadows can be calculated in real-time during the rendering process through the use of two sets of shaders. A depth vertex shader and fragment shader is used for the first pass, and the usual vertex shader and fragment shader is used for the second pass.
 
-\begin{multicols}{2}
-    \begin{figure}[H]
-        \includegraphics[width=0.45\textwidth]{light-pov-depth.png}
-        \caption{Visualization of the light's view of depth values}
-    \end{figure}
-    \columnbreak
-
-    % go into more detail to take up space
-    The first pass considers the scene from the light's point of view. Instead of passing the camera's view-projection matrix to the shader, one created for the light is used. Within the vertex shader, the position of each vertex in light-space is then calculated and passed to the fragment shader to be interpolated. It then renders to a depth buffer rather than colour, storing these depth values within a texture for later use.
-\end{multicols} 
-
-The second pass is the normal rendering of the scene: from the camera's point of view, rendering to the colour buffer. The light is calculated within the shader as normal (using the Blinn-Phong model), with the calculated shadow value altering the specular and diffuse components of the light.
-% the depth calculation in the depth shader is calculated differently (on the GPU, hardware/implementation dependent) than in the light shader
-% can lead to small rounding errors which can contribute to the peter panning effect
-
-In the vertex shader, the vertex's position in light-space is also computed using the light's view-projection matrix. This allows for direct comparison with the depth values computed earlier. If a fragment's depth value (from the light's POV) is greater than the closest fragment to the light at the same xy position, then it is occluded. 
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.45\textwidth]{light-pov-depth.png}
+    \caption[Light's point of view of depth values]{Visualization of the light's view of depth values. These values are stored in a texture, and accessed in the second-pass fragment shader. Darker values are closer to the light.}
+\end{figure}
 
 
-\subsection{What special features were incorporated into the project} %0.5-1p
-%will turn these bullet points into something better later
+% go into more detail to take up space MORE WORDS GOOD
+The first pass considers the scene from the light's point of view. Instead of passing the camera's view-projection matrix to the shader, a projection matrix specific to the light is used. Within the first-pass vertex shader, the position of each vertex in light-space is calculated and passed to the fragment shader for interpolation. Instead of setting a fragment colour for rendering, the first-pass fragment shader instead assigns a depth value to a dedicated depth frame buffer object. This buffer is linked to a 2D texture with the \verb|GL_DEPTH_COMPONENT| format. This texture will be accessed by the second-pass fragment shader. %replace xy on z on god
+
+During the second pass, the scene is rendered as normal from the camera's perspective. In the second-pass vertex shader, vertex positions in light-space are computed according to the light's view-projection matrix. This simply calculates the distance (i.e. depth) from a vertex to the light. This step is necessary, as it allows for direct comparison between both sets of depth values. 
+%A small note: one can (and should) use hardware optimization to calculate the depth values during the first pass. On some GPUs, edicated hardware (fixed-function rasterization) exists to output the depth values to a depth buffer. However, during the second pass this hardware optimization cannot be used, and the GPU will compute depth values using a different implementation. This results in depth values that can differ by some small margin of error, which can introduce or exacerbate certain shadow artifacts, such as shadow acne. Fortunately, this discrepancy can be addressed with biasing, which will be discussed later.
+Once the depth value is computed in the second-pass vertex shader, that value is passed along to the second-pass fragment shader. In the second-pass fragment shader, the two depth values are compared: if the depth value obtained from the second-pass vertex shader is greater than the depth value obtained from the first-pass fragment shader at the same xy value, then the fragment in question is occluded.
+The light component is calculated within the second-pass fragment shader as normal (e.g. using the Blinn-Phong lighting model), and modified as needed if the fragment is occluded. In particular, when a fragment is occluded (i.e. in shadow), the specular and diffuse components of the light are reduced, and the overall colour of the fragment is darker. This effectively simulates shadow: fragments not occluded from the light have their lighting component calculated as usual, and fragments occluded from the light have their lighting component altered to generate an overall darker colour.
+
+We mentioned briefly several issues that arise when using shadow mapping, and we will discuss them in more detail here. There are two main issues that result directly from shadow mapping: shadow acne and aliasing. Moreover, two secondary issues arise when one tries to correct these issues, namely Peter Panning and shadow banding.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}[b]{0.35\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{palm-tree-acne.png}
+        \caption{Shadow acne on palm tree}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.35\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shadow_mapping_acne_diagram.png}
+        \caption{Depth calculations on a surface.}
+    \end{subfigure}
+    \caption[Shadow acne visualization]{Inconsistencies in depth calculations across a surface result in incorrectly determining that certain fragments are occluded.}
+\end{figure}
+
+Shadow acne is mainly caused by a mismatch in resolution. The depth map is constrained to a certain size; thus, there may not be a one-to-one match between texels in the depth buffer and fragments in the second-pass fragment shader. Several fragments may have to sample the same texel, and this problem is more pronounced when the light is at an angle to the fragment surface. This can cause some fragments to appear as though they are below the surface when they are not, creating Moir\'e patterns across the surface. This can be easily addressed by adding a small bias, offsetting the depth of the fragment by a small amount.
+\\
+
+The second issue is aliasing. While the shadow may be technically correct, the harsh transition between light and shadow can be jagged and unrealistic. This is explained in more detail in the next section.
+
+
+
+\section{Special Features} %0.5-1p
 \begin{itemize}    
     \item Blinn-Phong lighting model
-    \item Depth buffer rendering to texture
+    \begin{itemize}
+        \item Creates more realistic lighting compared to other models
+        \item Allows for better illustration of light and shadow
+    \end{itemize}
+    \item Depth component texture
+    \begin{itemize}
+        \item Allows for the creation of a shadow map that is easy to access at all stages
+        \item Texture has the \verb|GL_DEPTH_COMPONENT| format and is attached to a frame buffer object as \\\verb|GL_DEPTH_ATTACHMENT|
+    \end{itemize}
+    \item Light point of view visualizer
+    \begin{itemize}
+        \item An additional shader was added to display the scene from the light's point of view
+        \item Gives a greater understanding of the process and allows for debugging/better projection tuning
+    \end{itemize}
+    \item Default "blank" texture
+    \begin{itemize}
+        \item Models that do not have their own texture are assigned a 1x1 white pixel as their texture
+        \item Allows for objects with and without texture to be used in the same shader without difficulties or additional overhead
+    \end{itemize}
     \item Percentage Closer Filtering (PCF)
     \begin{itemize}
         \item Anti-aliasing for smoother shadows
-        \item Turn hard, jagged lines into smoother transitions
-        \item Hardware optimization
+        \item Turns hard, jagged lines into smoother transitions
+        \item Takes advantage of hardware optimization
     \end{itemize}
     \item Poisson-Disk sampling
     \begin{itemize}
-        \item Further improve anti-aliasing
-        \item Introduce variability rather than uniform fade BANDING
+        \item Further improves anti-aliasing
+        \item Introduces variability rather than uniform fade (eliminates banding)
+    \end{itemize}
+    \item Bias to counter shadow acne
+    \item Projection tuning
+    \begin{itemize}
+        \item Counters Peter Panning created by biasing
+        \item Increases resolution/quality of shadow map
+    \end{itemize}
+    \item Specialized light class
+    \begin{itemize}
+        \item Allows for easy addition of additional lights as well as encapsulation 
+        \item Each light instance has its own shadow map
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Special Elements} %01-2p
-% poisson-disk sampling & projection tuning?
+\subsection{Anti-Aliasing}\label{aliasing}%01-2p
+%\textbf{Anti-Aliasing}
+Anti-aliasing techniques are used to create softer and more realistic shadowing. They affect the penumbra---the area where light transitions into shadow. Without anti-aliasing, the penumbra is a harsh, jagged line. The primary way to combat this to use multiple neighbouring texels when calculating the shadow component in the final light (colour) calculation. This is first done through Percentage Closer Filtering (PCF). PCF is implemented by setting texture comparison parameters and utilizing a \verb|sampler2Dshadow| uniform type rather than the standard \verb|sampler2D|. This changes the behaviour of the texture lookup function, so that it will instead examine the four closest texels and determine how many of them are in shadow. The return value is between 0 and 1, corresponding to the average number of texels in shadow. This will darken or lighten that section of the penumbra accordingly, creating a substantial improvement via hardware optimization.     
 
-\subsection{Originality} %0.5p
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{anti-aliasing.png}
+    \caption[Example of anti-aliasing]{Left: shadow without anti-aliasing.\\ Right: our final shadow with anti-aliasing techniques.}
+\end{figure}
+
+The next anti-aliasing technique we used builds upon this concept. When gradually decreasing the intensity of the shadow as it gets closer to the light, a "banding" effect is created, with visible lines defining the penumbra.% the penultimate numbra
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{banding.png}
+    \caption{Example of shadow banding.}
+\end{figure}
+
+This results in a very unnatural looking shadow. Instead of looking at the most direct texel neighbours, other values close by can be used. These values were chosen using Poisson-Disk sampling. The Poisson distribution has many useful properties: it provides variability through randomness, points within it are tightly-packed together, and no two points are closer than a certain distance. This creates a very natural looking pattern that combats banding.
+
+
+% orthographic projection
+\subsection{Orthographic projection fitting}
+When biasing is used to counter shadow acne, it introduces another issue: Peter Panning. With biasing, depth values that would have otherwise (incorrectly) passed the depth test by a small margin, will instead (correctly) fail the depth test. On the other hand, certain fragments that should pass the depth test will instead fail. If the depth value of the fragment casting shadow is $d$, and the depth value of an occluded fragment is $d + \epsilon - \text{bias}$, then for any $\epsilon$ less than the bias, the corresponding fragment will be incorrectly determined to be in the light. This is a negative side-effect of biasing which affects certain types of geometry, specifically narrow geometry such as walls. In our scene, the diameter of the tree trunk is relatively small. At the location where the tree meets the planar surface, the difference in depth in too small to pass the depth test. As a result, the plane at the base of the tree is incorrectly deemed to be in light. One strategy used to counter this effect is to choose the light orthographic projection matrix in a specific way, which we will describe here.
+
+It's important to understand that the resolution of the depth map is determined by the orthographic projection of the light. The texture that the depth map is stored in is set to a certain fixed resolution at run-time, e.g. 2048x2048. If the orthographic projection captures a large portion of the scene, then small changes in depth or shadow cannot be correctly determined from the depth texture, and the overall quality of the shadow will be poor. In fact, although we implemented a properly fit orthographic projection to address Peter Panning, we noticed that it also decreased acne, which allowed us to reduce our bias which reduced Peter panning, etc.. For the orthographic projection itself, we initially computed it such that it contained the camera frustrum while being as small as possible. However, because our scene was static, we were able to further improve our choice of orthographic projection by having it be as small as possible while still containing the tree and the plane behind the tree instead of computing it according to the camera frustrum. In general, when computing the orthographic projection for a scene, one should consider the geometry that is visible by the camera and casts or receives shadow---nothing else needs to be included in the light's orthographic projection. A further improvement which can benefit more complex scenes is Cascade Shadow Mapping, although this was not implemented in our project and would not have contributed to meaningful improvements to our simple shadow scene.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{peter-panning.png}
+    \caption[Example of Peter Panning]{Biasing causes depth testing to incorrectly place some fragments in light.}
+\end{figure}
+
+
+\section{Originality} %0.5p
 % detail to shadow, fishy boy, obj loader, two lights and a partridge in a pear trea
+We added several techniques to our project that set it apart from a general shadow mapping implementation. The special attention paid to the shadow itself creates a more realistic image when compared to a basic shadow mapping implementation. Our use of Percentage Closer Filtering and Poisson-Disk sampling lead to an enhanced product overall. We also added a model loader which allows for plug-and-play rendering of shadow on any compatible model. This also allowed us to better showcase the shadow itself; a complex model has more opportunities for self-shadowing as well as more complex shadow shapes overall. Moreover, we introduced a second light, which adds extra dimension to the shadow, especially where the two shadows intersect. Our current implementation allows for easy insertion of any number of lights, constrained only by hardware/time complexity considerations.
 
 
-\subsection{External Resources} %0.5p
+\section{Incomplete Features} %0.5p
+Initially, we had planned to implement different light types such as point or spot lights. However, we decided to focus our time on the enhancement of the shadows themselves. Only basic camera controls are included in the final product, although we had wanted to implement more complex camera movement. We had also planned to implement a skybox, but again decided to focus on shadow quality over scene aesthetics. Lastly, the model's supplied textures were not used. We encountered some difficulties in loading the leaf and barks textures correctly, and ultimately decided that the complex textures obfuscated the details of the shadow too much.
+
+\section{External Resources} %0.5p
 \begin{itemize}
     \item \href{https://github.com/tinyobjloader/tinyobjloader}{tinyobjloader} for loading models.
     \item stb\_image for loading images
     \item \href{https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-16-shadow-mapping/}{opengl-tutorial} for Poisson-Disk sampling values
-    \item palm tree model
+    \item \href{https://www.turbosquid.com/3d-models/3d-tropic-palm-tree-model-2090490}{Palm tree model}
+    \item \href{https://glm.g-truc.net/0.9.9/index.html}{GLM} - OpenGL mathematics library
 \end{itemize}
 
 
-\subsection{What was not accomplished} %0.5p
-More advanced camera controls
-Originally, we had planned to implement different light types such as point or spot lights. However, we decided to focus our time on the enhancement of the shadows themselves.
-Skybox.
-model texture
 
-\subsection{What was hard} %0.25-0.5p
-poor models initially, difficult to detect/debug lighting/shadow issues
-obj loader
-depth map
-lots of incorrect implementations of shadow
+\section{What was hard} %0.25-0.5p
+The initial hurdle was getting the frame buffer object and shadow map texture to render correctly. It was difficult to implement many advanced features early in the term, before they had been covered in class or in tutorials and assignments. We were able to correct many small mistakes after we gained a greater understanding of the inner workings of OpenGL. In the earlier stages of the assignment, we used a simple cube and sphere model in our implementation. These objects were not well suited for displaying complex lighting and shadow, and made debugging quite difficult. This motivated us to integrate an object loader in our project, which came with its own unique challenges. Once those were overcome, the remaining difficulty was fine-tuning the shadow. Fixing one issue often lead to another, and a delicate balance of various techniques was required.
+
 
 \section{Project Work} %0.25 not inc table
-documentation: class diagrams, task list, feature list, priority list -> before coding
+We followed several software engineering best-practices, including extensive documentation such as class diagrams, as well as a task list, feature list, and priority list, before we began coding. We met consistently at least twice a week, with other coding sessions as needed. We also utilized a GitHub repository to manage our code, integrate our work smoothly, track issues and maintain documentation. We did not work separately, but instead kept our work integrated at all times. We debugged most issues together.
+
 \begin{table}[!htb]
-\begin{tabular}{ |l|l|l|l| } 
+\begin{tabular}{ |l|l|l|p{0.35\linewidth}| } 
     \hline
     Task & Time Estimate & Actual Time & Reasons \\ \hline \hline
-    Overall Effort & 7 weeks & 9 weeks & Lots of bugs, poor online resources. \\ \hline
-    Researching and Design & 1 week & 2 weeks & Changed some things after project mid-point meeting. \\ \hline
+    Overall Effort & 7 weeks & 9 weeks & Lots of bugs, poor online resources. Coded everything from scratch. \\ \hline
+    Researching and Design & 1 week & 2 weeks & Altered design after project mid-point meeting. \\ \hline
     Design of Code & 1 weeks & 2 weeks & Created new classes as needed. \\ \hline
     Implementation & 4 weeks & 7 weeks & Many unforeseen issues. Fine tuning shadow was very complex. \\ \hline
-    Integration and Testing & 1 week & 0.5 weeks & We tested throughout the development process, and kept our work integrated at all times. \\ \hline
-    Incorporation of special features & 1 week & 2 weeks & We decided to add features.\\ \hline
+    Integration and Testing & 1 week & 0.5 weeks & We tested throughout the development process, and kept our work integrated at all times. We also had less issues integrating Mac and Windows than expected as we were able to upgrade to the same version (GLSL 330).\\ \hline
+    Incorporation of special features & 1 week & 2 weeks & We decided to add additional features to improve the quality of the shadow as the project progressed.\\ \hline
 \end{tabular}
 \caption{Project Schedule}
 \end{table}
 
 
 \section{Special Instructions} %0.5p
-% where we put glm -> monkey
+\subsection{External Libraries}
+We used GLM in our project. A folder with the GLM library code is included in our project submission. Therefore, no steps are required to ensure GLM is properly included when building and running the source code.
+
+We used TinyObjLoader to load models into our program. The required header file is included in our project. Therefore, no steps are required to ensure that TinyObjLoader is properly included when building and running the source code.
 \subsection{Keyboard controls} % dash
 \begin{tabular}{ l l } 
     1 & Show only one light \\
@@ -136,11 +218,29 @@ documentation: class diagrams, task list, feature list, priority list -> before 
     d & Toggle between colour and depth modes in light point of view \\
     f & Toggle anti-aliasing on/off \\
     $\leftarrow$ & Rotate left around model \\
-    $\rightarrow$ & Rotate right around model
+    $\rightarrow$ & Rotate right around model \\
+    q & Quit program \\
+    g & Move camera right \\
+    G & Move camera left \\
+    h & Move camera up \\
+    H & Move camera down \\
+    z & Zoom in \\
+    Z & Zoom out \\
 \end{tabular}
 
 \section{Grade} %0.25p
+We dedicated a lot of time into understanding shadow mapping and the various issues that commonly arise (acne, aliasing, Peter Panning, shadow banding). We then dedicated an even larger amount of time into understanding and implementing the various techniques to address these issues. Properly implementing an optimally fit orthographic projection, bias, PCF and Poisson-Disk Distribution sampling can only be done if one understands the cause of the issues as well as the way in which the solutions address such an issue. We feel that we developed a deep understanding of these topics, and the final result is a beautifully rendered shadow which exhibits almost none of the issues associated with shadow mapping. We say almost none of the issues, because in general it is not possible to eliminate every shadow mapping issue completely. Instead, one can only hope to mitigate shadow mapping issues until (ideally) the human eye can no longer perceive them. We believe that we achieved this in our project. For this reason, we feel that our project grade should be 100\%. We are really proud of the final product we created.
 
 \section{Conclusions} %0.5-1p
+This project was at times frustrating and other times rewarding. A sparsity of comprehensive resources online made certain aspects of the project more difficult than they needed to be, although this is not uncommon in programming, since writing high quality documentation is quite difficult and time consuming. In particular, only one resource we found discussed the importance of fitting the light's orthographic projection to the camera frustrum or to the scene geometry, yet we found this technique made a big difference in improving the quality of our shadow. % there isn't really a smooth transition to the next sentence here but it's not a big deal
+In terms of assessing our progress, we were often misled into thinking things were going well. Later on, we would discover a bug which would lead us to discover another bug which would lead to discover yet another bug... This was a common theme during the development process. The upside to this is that we feel confident that we have managed to reduce the number of bugs in our program quite significantly. We also put considerable thought into every design decision, and as a result we feel that our code is modular and neatly segmented. If we wanted to, we could easily extend our project into a fully animated scene without needing to code everything from the ground up. The only major difference would be using GLFW instead of GLUT, as it is the current standard (GLUT is considered deprecated). Overall, we were both very committed to this project and invested an equally large amount of time into it, including multiple full day coding sessions as well as regular 3 hours session twice weekly. We believe that the final result speaks for itself, and we hope that the reader agrees with our assessment.
 
 \end{document}
+
+
+
+
+
+
+
+

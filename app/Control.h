@@ -20,12 +20,11 @@ public:
     //init functions
     static void setControl(Control * _control); //for static fns
     int initOpenGL(int argc, char** argv);
-    int init(); //init geoms
+    int init();
     
     //static callbacks
     static void renderCB();
     static void resizeWindowCB(int width, int height);
-    
     static void keyboardCB(unsigned char key, int x, int y);
     static void specialKeyboardCB(int key, int x, int y);
     static void mouseCB(int x, int y);
@@ -35,6 +34,8 @@ private:
     static Control* control;
     float windowWidth = WINDOW_WIDTH;
     float windowHeight = WINDOW_HEIGHT;
+    
+    //render options
     int renderMode = CAMERA_POV;
     bool showShadow = true;
     bool showLight = true;

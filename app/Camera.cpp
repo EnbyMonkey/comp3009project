@@ -6,26 +6,26 @@ Camera::Camera():
     position(0.0, 0.0, 0.0),
     lookAtVector(0.0, 0.0, 100.0),
     upVector(0.0,1.0,0.0),
-    moveSpeed(1),  //these will be in def later
+    moveSpeed(1),
     rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
     nearPlane(NEAR_PLANE),
     farPlane(FAR_PLANE),
     fieldOfView(60),
-    aspectRatio(1.0) //change to window size (define?)
+    aspectRatio(WINDOW_WIDTH/WINDOW_HEIGHT)
 {
     viewMat = glm::lookAt(position, glm::vec3(0), upVector);
     projMat = glm::perspective(glm::radians(fieldOfView), aspectRatio, nearPlane, farPlane);
 }
 
 Camera::Camera(glm::vec3 position, glm::vec3 lookAtPoint, glm::vec3 upVector):
-    moveSpeed(1),  //these will be in def later
+    moveSpeed(1),
     rotateSpeed(glm::pi<float>() / 12),
     zoomSpeed(1),
     nearPlane(NEAR_PLANE),
     farPlane(FAR_PLANE),
     fieldOfView(60),
-    aspectRatio(1.0) //change to window size (define?)
+    aspectRatio(WINDOW_WIDTH/WINDOW_HEIGHT)
 {
     setCamera(position, lookAtPoint, upVector);
     
@@ -226,7 +226,6 @@ void Camera::rotate(int axis, float degrees) {
     if(axis == PITCH) rotationVec = glm::cross(lookAtVector, upVector);
     if(axis == YAW) rotationVec = upVector;
     
-    //lookAtVector = glm::rotate(lookAtVector, glm::radians(degrees), rotationVec);
     upVector = glm::rotate(upVector, degrees, rotationVec);
     position = glm::rotate(position, degrees, rotationVec);
 

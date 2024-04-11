@@ -9,7 +9,7 @@ Control *Control::control = NULL;
 Control::Control() {}
 
 /** Deconstructor **/
-Control::~Control() {} // need to implement
+Control::~Control() {}
 
 
 
@@ -34,12 +34,14 @@ int Control::initOpenGL(int argc, char **argv) {
     glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
     windowId = glutCreateWindow("Object in Box with Shadow");
 
+    //render options
     glClearColor(1.0, 1.0, 1.0, 1.0);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glEnable(GL_CULL_FACE);
     glFrontFace(GL_CCW);
     glCullFace(GL_BACK);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     
     //setup callbacks
     glutDisplayFunc(Control::renderCB);
@@ -48,8 +50,6 @@ int Control::initOpenGL(int argc, char **argv) {
     glutSpecialFunc(Control::specialKeyboardCB);
     glutMotionFunc(Control::mouseCB);
     glutPassiveMotionFunc(Control::passiveMouseCB);
-    
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     GLenum res = glewInit();
     if (res != GLEW_OK) {
@@ -65,7 +65,7 @@ int Control::initOpenGL(int argc, char **argv) {
  * Initialize shaders, objects, and camera
  */
 int Control::init() {
-    //create shader
+    //create shaders
     lightShader = new Shader("light.vs", "light.fs");
     depthShader = new Shader("depth.vs", "depth.fs");
     debugShader = new Shader("debug.vs", "debug.fs");
@@ -95,8 +95,6 @@ int Control::init() {
     Texture *sandTexture = new Texture();
     sandTexture->loadImage("sand.jpg");
     models[1]->setTexture(sandTexture, 10);
-    
-    //set material here?
     
     //now that models are set up, init VAOs
     for(int i = 0; i < models.size(); i++) {
@@ -385,7 +383,7 @@ void Control::keyboard(unsigned char key, int x, int y) {
     int winId;
 
     switch (key) {
-        case 'Q':
+        case 'Q': //quit
         case 'q':
             winId = glutGetWindow();
             glutDestroyWindow(winId);

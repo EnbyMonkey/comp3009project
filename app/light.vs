@@ -20,18 +20,16 @@ out fragmentAttributes {
 } frag;
 
 
-void main() {/**/
+void main() {
     // compute fragment position
     gl_Position = vpMat * modelMat * vtxPos;
     frag.position = (modelMat * vtxPos).xyz;
 
 
     // compute fragment normal
-    //mat4 m = transpose(inverse(modelMat));
     mat4 m = inverse(modelMat);
     vec3 n = normalize(vtxNormal);
     frag.normal = normalize((m * vec4(n, 0)).xyz);
-    //frag.normal = n;
 
     // compute fragment colour
     frag.colour = vtxColour;

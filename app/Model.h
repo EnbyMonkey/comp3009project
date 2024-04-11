@@ -2,7 +2,7 @@
 #ifndef MODEL
 #define MODEL
 
-// this header is the intellectual property of me.
+// this header is the intellectual property of us.
 
 #include "defs.h"
 #include "Texture.h"
@@ -66,7 +66,6 @@ public:
 	Model();
 	~Model();
 
-	// methods
 	virtual void render();
     void initBuffers();
     void loadObj(std::string filePath, ColourList colours);
